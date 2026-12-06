@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkyQuiry — поиск</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='%2300AFF0'/%3E%3Cpath d='M11 11 L15 15' stroke='%2375C800' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="search" type="application/opensearchdescription+xml" href="opensearch.xml" title="SkyQuiry">
 <style>
 :root{
@@ -39,7 +40,6 @@ body.dark #auth{background:linear-gradient(160deg,#00688f 0%,#0d151d 60%)}
 .tabsSwitch button.on{background:var(--card);color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 /* ---------- ПРИЛОЖЕНИЕ ---------- */
 #app{display:flex;flex-direction:column;height:100vh}
-/* панель вкладок */
 #tabbar{display:flex;align-items:flex-end;gap:4px;padding:6px 8px 0;background:var(--blue);min-height:40px}
 body.dark #tabbar{background:#00688f}
 .tab{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.25);color:#fff;
@@ -57,7 +57,6 @@ body.dark #tabbar{background:#00688f}
 #newTabBtn{color:#fff;font-size:20px;width:30px;height:30px;border-radius:8px;margin-bottom:4px}
 #newTabBtn:hover{background:rgba(255,255,255,.25)}
 #incBadge{margin-left:auto;align-self:center;background:rgba(255,255,255,.25);color:#fff;font-size:11.5px;border-radius:20px;padding:4px 12px;margin-bottom:4px}
-/* тулбар */
 #toolbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--border)}
 .navBtn{width:30px;height:30px;border-radius:8px;font-size:16px;color:var(--muted)}
 .navBtn:hover{background:var(--bg);color:var(--blue)}
@@ -66,10 +65,9 @@ body.dark #tabbar{background:#00688f}
 #addr{flex:1;border:none;background:none;outline:none}
 #settingsBtn{width:36px;height:36px;border-radius:50%;font-size:19px;color:var(--blue);background:var(--bg)}
 #settingsBtn:hover{background:var(--blue);color:#fff}
-/* контент */
 #content{flex:1;overflow:auto;position:relative}
 .view{min-height:100%}
-/* ---- главная (новая вкладка) ---- */
+/* ---- главная ---- */
 #view-newtab{display:flex;flex-direction:column;align-items:center;padding-top:9vh;background-size:cover;background-position:center;transition:background .4s}
 #view-newtab[data-bg="mountain"]{background:linear-gradient(180deg,#7ec8ff 0%,#cfeaff 40%,#e8f6e8 70%,#bfe0f0 100%)}
 #view-newtab[data-bg="sunset"]{background:linear-gradient(180deg,#ff9a5a 0%,#ffd6a5 45%,#7ec8ff 100%)}
@@ -77,6 +75,7 @@ body.dark #tabbar{background:#00688f}
 #view-newtab[data-bg="ocean"]{background:linear-gradient(180deg,#2193b0 0%,#6dd5ed 100%)}
 #view-newtab[data-bg="night"]{background:linear-gradient(180deg,#0f2027 0%,#203a43 50%,#2c5364 100%)}
 body.dark #view-newtab:not([data-bg="custom"]){filter:brightness(.85)}
+body.dark #view-newtab[data-bg="custom"]{filter:none}
 #clock{font-size:64px;font-weight:200;color:#fff;text-shadow:0 2px 14px rgba(0,40,70,.45);letter-spacing:2px}
 #dateWeather{font-size:17px;color:#fff;text-shadow:0 1px 8px rgba(0,40,70,.5);margin-top:-6px;display:flex;gap:14px}
 #bigSearch{margin-top:44px;width:min(640px,86%);background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,40,70,.25);
@@ -127,25 +126,21 @@ body.dark .res .url{color:var(--green)}
 .panel .sec{margin:20px 0;padding-bottom:16px;border-bottom:1px solid var(--border)}
 .panel .sec h4{font-size:13px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;margin-bottom:10px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;font-size:14px}
-.row .link{color:var(--blue);font-size:13px}
-/* переключатель */
+.row .link{color:var(--blue);font-size:13px;cursor:pointer}
 .sw{position:relative;width:44px;height:24px;flex:none}
 .sw input{display:none}
 .sw span{position:absolute;inset:0;background:#cfd8dc;border-radius:24px;transition:.2s}
 .sw span::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw input:checked+span{background:var(--green)}
 .sw input:checked+span::after{left:23px}
-/* фоны */
 .bgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.bgThumb{height:52px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.bgThumb{height:52px;border-radius:8px;cursor:pointer;border:2px solid transparent;font-size:11px;display:flex;align-items:center;justify-content:center;color:#333}
 .bgThumb.on{border-color:var(--blue)}
-/* чипы фильтров */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:4px 10px;font-size:12.5px;display:flex;gap:6px;align-items:center}
 .chip b{color:#d33;cursor:pointer}
 .addLine{display:flex;gap:6px}
 .addLine input{flex:1}
-/* родительский контроль */
 .rule{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;font-size:13px}
 .rule .top{display:flex;justify-content:space-between;align-items:center}
 .rule .site{font-weight:700;color:var(--blue)}
@@ -154,7 +149,7 @@ body.dark .res .url{color:var(--green)}
 .timePair{display:flex;gap:4px;align-items:center}
 .timePair input{width:52px;padding:6px}
 .timePair select{padding:6px}
-/* модалка сайта */
+/* ---- модалка ---- */
 #modal{position:fixed;inset:0;background:rgba(0,20,30,.5);display:flex;align-items:center;justify-content:center;z-index:60}
 #modal .box{background:var(--card);border-radius:16px;padding:24px;width:340px}
 #modal label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
@@ -201,7 +196,6 @@ body.dark .res .url{color:var(--green)}
   </header>
 
   <main id="content">
-    <!-- главная -->
     <section id="view-newtab" class="view" data-bg="mountain">
       <div id="clock">20:30</div>
       <div id="dateWeather"><span id="dDate">Вс, 6 дек</span><span id="dWeather">☁ −8°</span></div>
@@ -212,7 +206,6 @@ body.dark .res .url{color:var(--green)}
       <div id="tiles"></div>
     </section>
 
-    <!-- результаты -->
     <section id="view-results" class="view" hidden>
       <div id="resHeader">
         <div class="logo"><b>Sky</b><i>Quiry</i></div>
@@ -224,7 +217,6 @@ body.dark .res .url{color:var(--green)}
       <div id="resList"></div>
     </section>
 
-    <!-- сайт -->
     <section id="view-site" class="view centerCard" hidden><div class="box" id="siteBox"></div></section>
   </main>
 
@@ -238,7 +230,7 @@ body.dark .res .url{color:var(--green)}
   <div class="row">Часы и дата <label class="sw"><input type="checkbox" id="tgTime"><span></span></label></div>
   <div class="row">Погода <label class="sw"><input type="checkbox" id="tgWeather"><span></span></label></div>
   <div class="row">Дата <label class="sw"><input type="checkbox" id="tgDate"><span></span></label></div>
-  <div class="row">Табло <span class="link">Настроить</span></div>
+  <div class="row">Табло <span class="link" id="tilesConfig">Настроить</span></div>
   <div class="sec" style="margin-top:18px">
     <div class="row"><b>Фон</b><span class="link" id="openSettingsFromEdit">Все настройки</span></div>
     <div class="bgGrid" id="bgGrid">
@@ -303,12 +295,13 @@ body.dark .res .url{color:var(--green)}
 <script>
 /* ==================== УТИЛИТЫ ==================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
           set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const EMAIL_RE=/^[^\s@]+@(gmail\.com|mail\.ru)$/i;
 const today=()=>new Date().toISOString().slice(0,10);
 const fmtLeft=s=>{if(s<=0)return'0';const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} ч ${m} мин`:`${m} мин`};
+const hashPass=p=>btoa(encodeURIComponent(p));
 
 /* ==================== ДАННЫЕ ==================== */
 let DB={users:LS.get('sq_users',{}),session:LS.get('sq_session',null)};
@@ -335,24 +328,25 @@ $('#authGo').onclick=()=>{
     if(pass.length<4) return err.textContent='Пароль минимум 4 символа';
     if(pass!==$('#rPass2').value) return err.textContent='Пароли не совпадают';
     if(DB.users[email]) return err.textContent='Такой аккаунт уже есть — войдите';
-    DB.users[email]={name,pass:btoa(pass)}; LS.set('sq_users',DB.users);
+    DB.users[email]={name,pass:hashPass(pass)}; LS.set('sq_users',DB.users);
   } else {
     const u=DB.users[email];
-    if(!u||u.pass!==btoa(pass)) return err.textContent='Неверный email или пароль';
+    if(!u||u.pass!==hashPass(pass)) return err.textContent='Неверный email или пароль';
   }
   DB.session=email; LS.set('sq_session',email); enterApp();
 };
+['aEmail','aPass','rPass2'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')$('#authGo').click()}));
 
 /* ==================== ВКЛАДКИ ==================== */
 let tabs=[], activeId=1, nextId=2;
 function newTabObj(){return{id:nextId++,pinned:false,stack:[{view:'newtab'}],pos:0}}
 function cur(){return tabs.find(t=>t.id===activeId)}
-function top(t){return t.stack[t.pos]}
-function favFor(t){const v=top(t);
+function topView(t){return t.stack[t.pos]}           /* ← переименовано: 'top' занято браузером */
+function favFor(t){const v=topView(t);
   if(v.view==='results')return'🔎';
   if(v.view==='site'||v.view==='blocked')return'🌐';
   return'S'}
-function titleFor(t){const v=top(t);
+function titleFor(t){const v=topView(t);
   if(v.view==='results')return v.query+' — SkyQuiry';
   if(v.view==='site')return v.host;
   if(v.view==='blocked')return'Доступ ограничен';
@@ -423,7 +417,7 @@ function activeRule(host){
 function usedFor(host){return S.usage[host]||0}
 setInterval(()=>{
   if(S.usageDay!==today()){S.usage={};S.usageDay=today()}
-  const v=top(cur());
+  const v=topView(cur());
   if(v.view==='site'){
     const r=activeRule(v.host);
     if(r){
@@ -437,14 +431,18 @@ setInterval(()=>{
 
 /* ==================== РЕНДЕР ВИДОВ ==================== */
 function renderView(){
-  const v=top(cur());
+  const v=topView(cur());
   $('#view-newtab').hidden=v.view!=='newtab';
   $('#view-results').hidden=v.view!=='results';
   $('#view-site').hidden=!(v.view==='site'||v.view==='blocked');
   $('#editPageBtn').style.display=v.view==='newtab'?'block':'none';
   $('#addr').value=v.view==='results'?v.query:(v.url||'');
   if(v.view==='newtab')renderTiles();
-  if(v.view==='results'){$('#resInput').value=v.query;renderResults(v.query)}
+  if(v.view==='results'){
+    $('#resInput').value=v.query;
+    $$('#resTabs button').forEach((b,i)=>b.classList.toggle('on',i===0));
+    renderResults(v.query);
+  }
   if(v.view==='site')$('#siteBox').innerHTML=`<h3>🌐 ${esc(v.host)}</h3>
     <p>Страница <b>${esc(v.url)}</b>. SkyQuiry показывает, как устроен переход — в реальном браузере здесь открылся бы сам сайт.</p>
     <button class="btn blue" onclick="window.open('${esc(v.url)}','_blank')">Открыть сайт</button>`;
@@ -471,7 +469,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function renderResults(q){
   let res=POOL.map(p=>({title:`${cap(q)} — ${p.n}`,url:`https://${p.d}/search?q=${encodeURIComponent(q)}`,
     host:p.d,i:p.i,desc:`${cap(q)}: определение, свежие новости, видео и обсуждения по запросу «${esc(q)}» на сайте ${p.n}.`}))
-    .sort((a,b)=>(a.host.length+b.host.length)%3-(a.host.length*7+b.host.length)%3);
+    .sort((a,b)=>(a.host.length*7+b.host.length)%3-(a.host.length+b.host.length*5)%3);
   const bad=S.settings.filter.map(f=>f.toLowerCase());
   res=res.filter(r=>!bad.some(f=>r.host.includes(f)));
   $('#resList').innerHTML=res.length?res.map(r=>`<div class="res">
@@ -480,6 +478,13 @@ function renderResults(q){
     <div class="url">${esc(r.url)}</div><div class="desc">${r.desc}</div></div>`).join('')
     :'<p style="color:var(--muted);text-align:center">Ничего не найдено — возможно, все сайты скрыты фильтрами.</p>';
 }
+$$('#resTabs button').forEach(b=>b.onclick=()=>{
+  $$('#resTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const v=topView(cur()); if(v.view!=='results')return;
+  const name=b.textContent.trim();
+  if(name==='Поиск')renderResults(v.query);
+  else $('#resList').innerHTML=`<p style="color:var(--muted);text-align:center;padding:40px">🚧 Раздел «${esc(name)}» появится в следующей версии.</p>`;
+});
 
 /* ==================== ТАБЛО ==================== */
 function renderTiles(){
@@ -491,9 +496,10 @@ function renderTiles(){
     w.appendChild(el);
   });
   const add=document.createElement('div'); add.className='tile add'; add.textContent='＋';
-  add.onclick=()=>{$('#modal').hidden=false;$('#tileName').value=$('#tileUrl').value=''};
+  add.onclick=openTileModal;
   w.appendChild(add);
 }
+function openTileModal(){$('#modal').hidden=false;$('#tileName').value=$('#tileUrl').value='';$('#tileName').focus()}
 $('#tileSave').onclick=()=>{
   const t=$('#tileName').value.trim(), u=$('#tileUrl').value.trim();
   if(t&&u){S.newtab.tiles.push({t,u:u.startsWith('http')?u:'https://'+u});renderTiles();save()}
@@ -516,6 +522,7 @@ setInterval(()=>{
 /* ==================== ПАНЕЛЬ РЕДАКТИРОВАНИЯ ГЛАВНОЙ ==================== */
 $('#editPageBtn').onclick=()=>{syncEditPanel();$('#editPanel').classList.add('open')};
 $$('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).classList.remove('open'));
+$('#tilesConfig').onclick=()=>{$('#editPanel').classList.remove('open');openTileModal()};
 function syncEditPanel(){
   $('#tgTime').checked=S.newtab.showTime; $('#tgDate').checked=S.newtab.showDate;
   $('#tgWeather').checked=S.newtab.showWeather; $('#tgDaily').checked=S.newtab.daily;
@@ -527,9 +534,8 @@ $('#bgGrid').onclick=e=>{const b=e.target.closest('.bgThumb');if(!b)return;
   S.newtab.bg=b.dataset.bg;applyBg();syncEditPanel();save()};
 function applyBg(){
   const nt=$('#view-newtab');
-  if(S.newtab.bg==='custom'&&S.newtab.customCss){nt.style.background=S.newtab.customCss;nt.style.backgroundSize='cover';nt.style.backgroundPosition='center'}
-  else nt.style.background='';
-  nt.dataset.bg=S.newtab.bg==='custom'?'night':S.newtab.bg;
+  if(S.newtab.bg==='custom'&&S.newtab.customCss){nt.style.background=S.newtab.customCss;nt.style.backgroundSize='cover';nt.style.backgroundPosition='center';nt.dataset.bg='custom'}
+  else{nt.style.background='';nt.dataset.bg=S.newtab.bg}
 }
 $('#uploadBg').onclick=()=>$('#bgFile').click();
 $('#bgFile').onchange=e=>{
@@ -555,12 +561,13 @@ $('#tgInc').onchange=e=>{S.settings.incognito=e.target.checked;$('#incBadge').hi
 $('#filterAdd').onclick=()=>{
   const v=$('#filterIn').value.trim().toLowerCase();
   if(v&&!S.settings.filter.includes(v)){S.settings.filter.push(v);$('#filterIn').value='';renderFilterChips();
-    if(top(cur()).view==='results')renderResults(top(cur()).query);save()}
+    if(topView(cur()).view==='results')renderResults(topView(cur()).query);save()}
 };
+$('#filterIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#filterAdd').click()});
 function renderFilterChips(){
   $('#filterChips').innerHTML=S.settings.filter.map((f,i)=>`<span class="chip">${esc(f)}<b data-i="${i}">×</b></span>`).join('');
   $$('#filterChips b').forEach(b=>b.onclick=()=>{S.settings.filter.splice(+b.dataset.i,1);renderFilterChips();
-    if(top(cur()).view==='results')renderResults(top(cur()).query);save()});
+    if(topView(cur()).view==='results')renderResults(topView(cur()).query);save()});
 }
 $('#tgPar').onchange=e=>{S.settings.parental.enabled=e.target.checked;renderParRules();save()};
 $('#parChild').onchange=e=>{
@@ -573,6 +580,7 @@ $('#parAdd').onclick=()=>{
   const r={site,n1:+$('#parN1').value||0,u1:$('#parU1').value,n2:+$('#parN2').value||0,u2:$('#parU2').value};
   S.settings.parental.rules.push(r); $('#parSite').value=''; renderParRules(); save();
 };
+$('#parSite').addEventListener('keydown',e=>{if(e.key==='Enter')$('#parAdd').click()});
 function renderParRules(){
   $('#parRules').innerHTML=S.settings.parental.rules.map((r,i)=>{
     const lim=limitSec(r), used=usedFor(hostOf(r.site)), left=Math.max(0,lim-used);
@@ -587,7 +595,7 @@ $('#logoutBtn').onclick=()=>{save();DB.session=null;LS.set('sq_session',null);lo
 
 /* ==================== СОХРАНЕНИЕ / ЗАГРУЗКА ==================== */
 function save(){
-  if(S.settings.incognito){ // инкогнито: вкладки и история не сохраняются
+  if(S.settings.incognito){
     LS.set('sq_state_'+DB.session,{...S,stack:[{view:'newtab'}],usage:S.usage}); return;
   }
   LS.set('sq_state_'+DB.session,S);
@@ -599,7 +607,7 @@ function enterApp(){
   document.body.classList.toggle('no-anim',!S.settings.animations);
   $('#incBadge').hidden=!S.settings.incognito;
   $('#auth').hidden=true; $('#app').hidden=false;
-  tabs=S.settings.incognito?[newTabObj()]:[newTabObj()]; // вкладки всегда стартуют заново (демо)
+  tabs=[newTabObj()];
   activeId=tabs[0].id;
   applyBg(); renderTabs(); renderView();
   const q=new URLSearchParams(location.search).get('q');
