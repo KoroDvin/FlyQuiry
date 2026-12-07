@@ -26,19 +26,34 @@
 <div id="results"></div>
 
 <script>
-const PROXY = 'https://api.allorigins.win/raw?url=';
-const DDG = 'https://html.duckduckgo.com/html/?q=';
+// Несколько CORS-прокси на выбор (если один не работает, пробуем следующий)
+const PROXIES = [
+  'https://api.allorigins.win/raw?url=',
+  'https://corsproxy.io/?',
+  'https://thingproxy.freeboard.io/fetch/'
+];
+
+const SEARCH_URL = 'https://html.duckduckgo.com/html/?q=';
 
 async function search(query) {
-  const res = await fetch(PROXY + encodeURIComponent(DDG + encodeURIComponent(query)));
-  const html = await res.text();
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, 'text/html');
-  return [...doc.querySelectorAll('.result__body')].map(el => ({
-    title: el.querySelector('.result__title')?.textContent.trim() || 'Без названия',
-    url: el.querySelector('.result__a')?.href || '#',
-    desc: el.querySelector('.result__snippet')?.textContent.trim() || ''
-  }));
+  for (const proxy of PROXIES) {
+    try {
+      const res = await fetch(proxy + encodeURIComponent(SEARCH_URL + encodeURIComponent(query)));
+      if (!res.ok) continue;
+      const html = await res.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const results = [...doc.querySelectorAll('.result__body')].map(el => ({
+        title: el.querySelector('.result__title')?.textContent.trim() || 'Без названия',
+        url: el.querySelector('.result__a')?.href || '#',
+        desc: el.querySelector('.result__snippet')?.textContent.trim() || ''
+      }));
+      if (results.length > 0) return results;
+    } catch (e) {
+      continue;
+    }
+  }
+  return [];
 }
 
 document.getElementById('searchBox').addEventListener('keypress', async (e) => {
@@ -46,22 +61,21 @@ document.getElementById('searchBox').addEventListener('keypress', async (e) => {
   const q = e.target.value.trim();
   if (!q) return;
   document.getElementById('results').innerHTML = '<p class="status">🔍 Ищу...</p>';
-  try {
-    const results = await search(q);
-    if (!results.length) {
-      document.getElementById('results').innerHTML = '<p class="status">Ничего не найдено</p>';
-      return;
-    }
-    document.getElementById('results').innerHTML = results.map(r => `
-      <div class="result">
-        <a href="${r.url}" target="_blank">${r.title}</a>
-        <div class="url">${r.url}</div>
-        <div class="desc">${r.desc}</div>
-      </div>`).join('');
-  } catch (err) {
-    document.getElementById('results').innerHTML =
-      `<p class="status" style="color:#d33">Ошибка: ${err.message}. Попробуй ещё раз.</p>`;
+  
+  const results = await search(q);
+  
+  if (!results.length) {
+    document.getElementById('results').innerHTML = 
+      '<p class="status">Не удалось получить результаты. Попробуйте ещё раз или проверьте интернет.</p>';
+    return;
   }
+  
+  document.getElementById('results').innerHTML = results.map(r => `
+    <div class="result">
+      <a href="${r.url}" target="_blank">${r.title}</a>
+      <div class="url">${r.url}</div>
+      <div class="desc">${r.desc}</div>
+    </div>`).join('');
 });
 </script>
 
