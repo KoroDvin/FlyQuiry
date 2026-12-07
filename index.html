@@ -2,618 +2,68 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkyQuiry — поиск</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='%2300AFF0'/%3E%3Cpath d='M11 11 L15 15' stroke='%2375C800' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="search" type="application/opensearchdescription+xml" href="opensearch.xml" title="SkyQuiry">
+<title>FlyQuiry</title>
 <style>
-:root{
-  --blue:#00AFF0; --blue-d:#0090c8; --green:#75C800; --green-d:#5da100;
-  --bg:#eef7fc; --card:#ffffff; --text:#0e2733; --muted:#5a7a8a; --border:#d8ecf5;
-}
-body.dark{ --bg:#0d151d; --card:#15222e; --text:#e6f3fa; --muted:#9db6c6; --border:#233848; }
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,Arial,sans-serif}
-body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh}
-body.no-anim *{transition:none!important;animation:none!important}
-button{cursor:pointer;border:none;background:none;color:inherit;font-size:14px}
-input,select{font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;outline:none}
-input:focus,select:focus{border-color:var(--blue)}
-[hidden]{display:none!important}
-/* ---------- ЭКРАН ВХОДА ---------- */
-#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(160deg,var(--blue) 0%,#4fd0ff 45%,#eafff0 45%,#eafff0 100%)}
-body.dark #auth{background:linear-gradient(160deg,#00688f 0%,#0d151d 60%)}
-.authCard{background:var(--card);border-radius:20px;padding:34px 38px;width:380px;box-shadow:0 20px 60px rgba(0,40,60,.35)}
-.logo{font-size:30px;font-weight:800;letter-spacing:.5px;text-align:center;margin-bottom:6px}
-.logo b{color:var(--blue)}.logo i{color:var(--green);font-style:normal}
-.authCard p.sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px}
-.authCard label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-.authCard input{width:100%}
-.btn{display:inline-block;background:var(--green);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600;transition:.2s}
-.btn:hover{background:var(--green-d)}
-.btn.blue{background:var(--blue)}.btn.blue:hover{background:var(--blue-d)}
-.btn.ghost{background:transparent;color:var(--blue);font-weight:600}
-.authCard .btn{width:100%;margin-top:16px}
-#authErr{color:#d33;font-size:13px;margin-top:10px;text-align:center}
-.tabsSwitch{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:6px}
-.tabsSwitch button{flex:1;padding:8px;border-radius:8px;color:var(--muted);font-weight:600}
-.tabsSwitch button.on{background:var(--card);color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-/* ---------- ПРИЛОЖЕНИЕ ---------- */
-#app{display:flex;flex-direction:column;height:100vh}
-#tabbar{display:flex;align-items:flex-end;gap:4px;padding:6px 8px 0;background:var(--blue);min-height:40px}
-body.dark #tabbar{background:#00688f}
-.tab{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.25);color:#fff;
-  border-radius:10px 10px 0 0;padding:7px 10px;max-width:220px;min-width:90px;cursor:pointer;transition:.15s;position:relative}
-.tab.active{background:var(--card);color:var(--text)}
-.tab.pinned{min-width:44px;max-width:44px;padding:7px 6px;justify-content:center}
-.tab.pinned .ttitle,.tab.pinned .closer{display:none}
-.tab.pinned:hover .closer{display:block;position:absolute;right:2px;top:2px}
-.tab .fav{font-size:13px;flex:none}
-.tab .ttitle{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px}
-.tab .pinb{opacity:0;font-size:11px;padding:0 2px}
-.tab:hover .pinb,.tab.active .pinb{opacity:.85}
-.tab .closer{font-size:15px;line-height:1;opacity:.7;padding:0 2px}
-.tab .closer:hover{opacity:1;color:#e33}
-#newTabBtn{color:#fff;font-size:20px;width:30px;height:30px;border-radius:8px;margin-bottom:4px}
-#newTabBtn:hover{background:rgba(255,255,255,.25)}
-#incBadge{margin-left:auto;align-self:center;background:rgba(255,255,255,.25);color:#fff;font-size:11.5px;border-radius:20px;padding:4px 12px;margin-bottom:4px}
-#toolbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--border)}
-.navBtn{width:30px;height:30px;border-radius:8px;font-size:16px;color:var(--muted)}
-.navBtn:hover{background:var(--bg);color:var(--blue)}
-#addrWrap{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:24px;padding:6px 14px}
-#addrWrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,175,240,.15)}
-#addr{flex:1;border:none;background:none;outline:none}
-#settingsBtn{width:36px;height:36px;border-radius:50%;font-size:19px;color:var(--blue);background:var(--bg)}
-#settingsBtn:hover{background:var(--blue);color:#fff}
-#content{flex:1;overflow:auto;position:relative}
-.view{min-height:100%}
-/* ---- главная ---- */
-#view-newtab{display:flex;flex-direction:column;align-items:center;padding-top:9vh;background-size:cover;background-position:center;transition:background .4s}
-#view-newtab[data-bg="mountain"]{background:linear-gradient(180deg,#7ec8ff 0%,#cfeaff 40%,#e8f6e8 70%,#bfe0f0 100%)}
-#view-newtab[data-bg="sunset"]{background:linear-gradient(180deg,#ff9a5a 0%,#ffd6a5 45%,#7ec8ff 100%)}
-#view-newtab[data-bg="forest"]{background:linear-gradient(180deg,#a8e063 0%,#56ab2f 100%)}
-#view-newtab[data-bg="ocean"]{background:linear-gradient(180deg,#2193b0 0%,#6dd5ed 100%)}
-#view-newtab[data-bg="night"]{background:linear-gradient(180deg,#0f2027 0%,#203a43 50%,#2c5364 100%)}
-body.dark #view-newtab:not([data-bg="custom"]){filter:brightness(.85)}
-body.dark #view-newtab[data-bg="custom"]{filter:none}
-#clock{font-size:64px;font-weight:200;color:#fff;text-shadow:0 2px 14px rgba(0,40,70,.45);letter-spacing:2px}
-#dateWeather{font-size:17px;color:#fff;text-shadow:0 1px 8px rgba(0,40,70,.5);margin-top:-6px;display:flex;gap:14px}
-#bigSearch{margin-top:44px;width:min(640px,86%);background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,40,70,.25);
-  display:flex;align-items:center;padding:0 14px}
-#bigSearch input{flex:1;border:none;background:none;font-size:17px;padding:16px 8px;outline:none;color:#0e2733}
-#bigSearch .go{background:var(--green);color:#fff;border-radius:10px;padding:9px 18px;font-weight:600}
-#tiles{margin-top:40px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:min(760px,92%)}
-.tile{width:118px;height:96px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  background:rgba(255,255,255,.92);color:#0e2733;box-shadow:0 6px 18px rgba(0,40,70,.2);cursor:pointer;transition:.15s;position:relative}
-.tile:hover{transform:translateY(-3px)}
-.tile .ico{font-size:26px}
-.tile .nm{font-size:12.5px;font-weight:600;max-width:100px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tile .del{position:absolute;top:2px;right:4px;color:#e33;font-size:13px;opacity:0}
-.tile:hover .del{opacity:.8}
-.tile.add{background:rgba(255,255,255,.55);border:2px dashed var(--blue);color:var(--blue);font-size:26px}
-#editPageBtn{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:30}
-#editPageBtn:hover{background:var(--green-d)}
-/* ---- результаты ---- */
-#view-results{padding:0 0 40px}
-#resHeader{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px;z-index:5}
-#resHeader .logo{font-size:22px;margin:0}
-#resSearch{flex:1;max-width:600px;display:flex;border:1px solid var(--border);border-radius:24px;overflow:hidden;background:var(--bg)}
-#resSearch input{flex:1;border:none;background:none;padding:10px 16px;outline:none}
-#resSearch button{background:var(--green);color:#fff;padding:0 20px}
-#resTabs{display:flex;gap:6px;padding:12px 20px 0}
-#resTabs button{padding:8px 16px;border-radius:20px;color:var(--muted);font-weight:600}
-#resTabs button.on{background:var(--blue);color:#fff}
-#resList{max-width:760px;margin:8px auto;padding:0 20px}
-.res{margin:22px 0}
-.res .host{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
-.res .host .fav{width:22px;height:22px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px}
-.res a{color:var(--blue);font-size:18px;font-weight:600;text-decoration:none}
-.res a:hover{text-decoration:underline}
-.res .url{font-size:12.5px;color:var(--green-d)}
-.res .desc{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
-body.dark .res .url{color:var(--green)}
-/* ---- сайт / блок ---- */
-.centerCard{height:100%;display:flex;align-items:center;justify-content:center}
-.centerCard .box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:30px 36px;text-align:center;max-width:480px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-.centerCard .box h3{margin-bottom:10px}
-.centerCard .box p{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.5}
-/* ---- панели ---- */
-.panel{position:fixed;top:0;right:0;height:100vh;width:400px;max-width:92vw;background:var(--card);border-left:1px solid var(--border);
-  box-shadow:-12px 0 40px rgba(0,0,0,.2);z-index:50;padding:22px;overflow:auto;transform:translateX(105%);transition:transform .25s}
-.panel.open{transform:none}
-.panel h3{font-size:19px;margin-bottom:4px}
-.panel .close{position:absolute;top:14px;right:14px;font-size:20px;color:var(--muted)}
-.panel .sec{margin:20px 0;padding-bottom:16px;border-bottom:1px solid var(--border)}
-.panel .sec h4{font-size:13px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;margin-bottom:10px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;font-size:14px}
-.row .link{color:var(--blue);font-size:13px;cursor:pointer}
-.sw{position:relative;width:44px;height:24px;flex:none}
-.sw input{display:none}
-.sw span{position:absolute;inset:0;background:#cfd8dc;border-radius:24px;transition:.2s}
-.sw span::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.sw input:checked+span{background:var(--green)}
-.sw input:checked+span::after{left:23px}
-.bgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.bgThumb{height:52px;border-radius:8px;cursor:pointer;border:2px solid transparent;font-size:11px;display:flex;align-items:center;justify-content:center;color:#333}
-.bgThumb.on{border-color:var(--blue)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:4px 10px;font-size:12.5px;display:flex;gap:6px;align-items:center}
-.chip b{color:#d33;cursor:pointer}
-.addLine{display:flex;gap:6px}
-.addLine input{flex:1}
-.rule{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;font-size:13px}
-.rule .top{display:flex;justify-content:space-between;align-items:center}
-.rule .site{font-weight:700;color:var(--blue)}
-.rule .left{color:var(--green-d);font-size:12px}
-.rule .over{color:#d33;font-weight:700}
-.timePair{display:flex;gap:4px;align-items:center}
-.timePair input{width:52px;padding:6px}
-.timePair select{padding:6px}
-/* ---- модалка ---- */
-#modal{position:fixed;inset:0;background:rgba(0,20,30,.5);display:flex;align-items:center;justify-content:center;z-index:60}
-#modal .box{background:var(--card);border-radius:16px;padding:24px;width:340px}
-#modal label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-#modal input{width:100%}
-#modal .btn{margin-top:16px}
+  body { font-family: 'Segoe UI', Arial; margin: 0; padding: 40px; background: #f0f8ff; }
+  h1 { color: #00AFF0; text-align: center; font-size: 40px; margin-bottom: 10px; }
+  h1 i { color: #75C800; font-style: normal; }
+  #searchBox { width: 100%; max-width: 600px; padding: 15px; font-size: 18px;
+    border: 2px solid #00AFF0; border-radius: 10px; display: block; margin: 20px auto; }
+  #results { max-width: 800px; margin: 0 auto; }
+  .result { background: white; padding: 20px; margin: 15px 0; border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .result a { color: #00AFF0; font-size: 20px; text-decoration: none; font-weight: bold; }
+  .result a:hover { text-decoration: underline; }
+  .result .url { color: #75C800; font-size: 13px; margin-top: 5px; }
+  .result .desc { color: #555; font-size: 15px; margin-top: 8px; line-height: 1.5; }
+  .status { text-align: center; color: #888; padding: 20px; }
 </style>
 </head>
 <body>
 
-<!-- ================= ЭКРАН ВХОДА ================= -->
-<div id="auth">
-  <div class="authCard">
-    <div class="logo"><b>Sky</b><i>Quiry</i> 🔎</div>
-    <p class="sub">Поиск, который начинается с тебя</p>
-    <div class="tabsSwitch">
-      <button id="tabLogin" class="on">Вход</button>
-      <button id="tabReg">Регистрация</button>
-    </div>
-    <div id="regNameWrap" hidden>
-      <label>Имя</label><input id="rName" placeholder="Как тебя зовут">
-    </div>
-    <label>Email (только gmail.com или mail.ru)</label>
-    <input id="aEmail" placeholder="you@gmail.com">
-    <label>Пароль</label>
-    <input id="aPass" type="password" placeholder="••••••">
-    <div id="regPass2Wrap" hidden>
-      <label>Повторите пароль</label><input id="rPass2" type="password">
-    </div>
-    <button class="btn blue" id="authGo">Войти</button>
-    <div id="authErr"></div>
-  </div>
-</div>
-
-<!-- ================= ПРИЛОЖЕНИЕ ================= -->
-<div id="app" hidden>
-  <div id="tabbar"><div id="tabs" style="display:flex;gap:4px"></div><button id="newTabBtn" title="Новая вкладка">+</button><div id="incBadge" hidden>🕶 Инкогнито</div></div>
-
-  <header id="toolbar">
-    <button class="navBtn" id="backBtn">←</button>
-    <button class="navBtn" id="fwdBtn">→</button>
-    <button class="navBtn" id="reloadBtn">⟳</button>
-    <div id="addrWrap"><span>🔎</span><input id="addr" placeholder="Введите запрос или адрес"></div>
-    <button id="settingsBtn" title="Настройки">⚙</button>
-  </header>
-
-  <main id="content">
-    <section id="view-newtab" class="view" data-bg="mountain">
-      <div id="clock">20:30</div>
-      <div id="dateWeather"><span id="dDate">Вс, 6 дек</span><span id="dWeather">☁ −8°</span></div>
-      <div id="bigSearch">
-        <input id="bigInput" placeholder="Введите запрос или адрес">
-        <button class="go" id="bigGo">Найти</button>
-      </div>
-      <div id="tiles"></div>
-    </section>
-
-    <section id="view-results" class="view" hidden>
-      <div id="resHeader">
-        <div class="logo"><b>Sky</b><i>Quiry</i></div>
-        <div id="resSearch"><input id="resInput"><button id="resGo">Найти</button></div>
-      </div>
-      <div id="resTabs">
-        <button class="on">Поиск</button><button>Картинки</button><button>Видео</button><button>Карты</button>
-      </div>
-      <div id="resList"></div>
-    </section>
-
-    <section id="view-site" class="view centerCard" hidden><div class="box" id="siteBox"></div></section>
-  </main>
-
-  <button id="editPageBtn" title="Редактировать главную">✎</button>
-</div>
-
-<!-- ================= ПАНЕЛЬ: ВИД НОВОЙ ВКЛАДКИ ================= -->
-<div class="panel" id="editPanel">
-  <button class="close" data-close="editPanel">×</button>
-  <h3>Вид новой вкладки</h3>
-  <div class="row">Часы и дата <label class="sw"><input type="checkbox" id="tgTime"><span></span></label></div>
-  <div class="row">Погода <label class="sw"><input type="checkbox" id="tgWeather"><span></span></label></div>
-  <div class="row">Дата <label class="sw"><input type="checkbox" id="tgDate"><span></span></label></div>
-  <div class="row">Табло <span class="link" id="tilesConfig">Настроить</span></div>
-  <div class="sec" style="margin-top:18px">
-    <div class="row"><b>Фон</b><span class="link" id="openSettingsFromEdit">Все настройки</span></div>
-    <div class="bgGrid" id="bgGrid">
-      <div class="bgThumb" data-bg="mountain" style="background:linear-gradient(180deg,#7ec8ff,#e8f6e8)"></div>
-      <div class="bgThumb" data-bg="sunset" style="background:linear-gradient(180deg,#ff9a5a,#7ec8ff)"></div>
-      <div class="bgThumb" data-bg="forest" style="background:linear-gradient(180deg,#a8e063,#56ab2f)"></div>
-      <div class="bgThumb" data-bg="ocean" style="background:linear-gradient(180deg,#2193b0,#6dd5ed)"></div>
-      <div class="bgThumb" data-bg="night" style="background:linear-gradient(180deg,#0f2027,#2c5364)"></div>
-      <div class="bgThumb" data-bg="custom" id="customThumb" style="background:#ddd">свой</div>
-    </div>
-    <div class="row" style="margin-top:12px">Менять фон каждый день <label class="sw"><input type="checkbox" id="tgDaily"><span></span></label></div>
-    <button class="btn blue" id="uploadBg" style="margin-top:8px">Загрузить свой фон</button>
-    <input type="file" id="bgFile" accept="image/*" hidden>
-  </div>
-</div>
-
-<!-- ================= ПАНЕЛЬ: НАСТРОЙКИ ================= -->
-<div class="panel" id="settingsPanel">
-  <button class="close" data-close="settingsPanel">×</button>
-  <h3>Настройки</h3>
-  <p style="color:var(--muted);font-size:13px" id="whoami"></p>
-  <button class="btn ghost" id="logoutBtn" style="margin-top:6px">Выйти</button>
-
-  <div class="sec"><h4>Фильтрация результатов</h4>
-    <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Нежелательные сайты не попадут в выдачу:</p>
-    <div class="addLine"><input id="filterIn" placeholder="например, spam-site.ru"><button class="btn" id="filterAdd">＋</button></div>
-    <div class="chips" id="filterChips"></div>
-  </div>
-
-  <div class="sec"><h4>Внешний вид</h4>
-    <div class="row">Анимации <label class="sw"><input type="checkbox" id="tgAnim"><span></span></label></div>
-    <div class="row">Тёмный режим <label class="sw"><input type="checkbox" id="tgDark"><span></span></label></div>
-    <div class="row">Режим инкогнито <label class="sw"><input type="checkbox" id="tgInc"><span></span></label></div>
-    <p style="font-size:12px;color:var(--muted)">Вкладки в инкогнито не сохраняются и не попадают в историю.</p>
-  </div>
-
-  <div class="sec"><h4>Родительский контроль</h4>
-    <div class="row">Включить <label class="sw"><input type="checkbox" id="tgPar"><span></span></label></div>
-    <label style="font-size:12px;color:var(--muted)">Аккаунт ребёнка (gmail.com / mail.ru)</label>
-    <input id="parChild" placeholder="kid@gmail.com" style="width:100%;margin:6px 0 10px">
-    <div class="addLine" style="flex-wrap:wrap;gap:6px">
-      <input id="parSite" placeholder="tiktok.com" style="flex:1 1 100%">
-      <div class="timePair"><input id="parN1" type="number" min="0" value="3"><select id="parU1"><option value="h">часы</option><option value="m">минуты</option></select></div>
-      <div class="timePair"><input id="parN2" type="number" min="0" value="0"><select id="parU2"><option value="m">минуты</option><option value="s">секунды</option></select></div>
-      <button class="btn" id="parAdd">Добавить лимит</button>
-    </div>
-    <div id="parRules"></div>
-  </div>
-</div>
-
-<!-- ================= МОДАЛКА: ДОБАВИТЬ САЙТ НА ТАБЛО ================= -->
-<div id="modal" hidden>
-  <div class="box">
-    <h3>Новый сайт на табло</h3>
-    <label>Название</label><input id="tileName" placeholder="YouTube">
-    <label>Адрес</label><input id="tileUrl" placeholder="https://youtube.com">
-    <button class="btn" id="tileSave">Добавить</button>
-    <button class="btn ghost" id="tileCancel">Отмена</button>
-  </div>
-</div>
+<h1>🔍 Fly<i>Quiry</i></h1>
+<input type="text" id="searchBox" placeholder="Введите запрос и нажмите Enter...">
+<div id="results"></div>
 
 <script>
-/* ==================== УТИЛИТЫ ==================== */
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-          set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const EMAIL_RE=/^[^\s@]+@(gmail\.com|mail\.ru)$/i;
-const today=()=>new Date().toISOString().slice(0,10);
-const fmtLeft=s=>{if(s<=0)return'0';const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} ч ${m} мин`:`${m} мин`};
-const hashPass=p=>btoa(encodeURIComponent(p));
+const PROXY = 'https://api.allorigins.win/raw?url=';
+const DDG = 'https://html.duckduckgo.com/html/?q=';
 
-/* ==================== ДАННЫЕ ==================== */
-let DB={users:LS.get('sq_users',{}),session:LS.get('sq_session',null)};
-let S=null, loginMode='login';
-const DEFAULTS=()=>({
-  stack:[{view:'newtab'}], pos:0,
-  settings:{theme:'light',animations:true,incognito:false,filter:[],parental:{enabled:false,child:'',rules:[]}},
-  newtab:{bg:'mountain',daily:false,showTime:true,showDate:true,showWeather:true,
-    tiles:[{t:'YouTube',u:'https://youtube.com'},{t:'ВКонтакте',u:'https://vk.com'}]},
-  usage:{}, usageDay:today()
-});
+async function search(query) {
+  const res = await fetch(PROXY + encodeURIComponent(DDG + encodeURIComponent(query)));
+  const html = await res.text();
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  return [...doc.querySelectorAll('.result__body')].map(el => ({
+    title: el.querySelector('.result__title')?.textContent.trim() || 'Без названия',
+    url: el.querySelector('.result__a')?.href || '#',
+    desc: el.querySelector('.result__snippet')?.textContent.trim() || ''
+  }));
+}
 
-/* ==================== ВХОД / РЕГИСТРАЦИЯ ==================== */
-$('#tabLogin').onclick=()=>{loginMode='login';$('#tabLogin').classList.add('on');$('#tabReg').classList.remove('on');
-  $('#regNameWrap').hidden=$('#regPass2Wrap').hidden=true;$('#authGo').textContent='Войти'};
-$('#tabReg').onclick=()=>{loginMode='reg';$('#tabReg').classList.add('on');$('#tabLogin').classList.remove('on');
-  $('#regNameWrap').hidden=$('#regPass2Wrap').hidden=false;$('#authGo').textContent='Зарегистрироваться'};
-$('#authGo').onclick=()=>{
-  const email=$('#aEmail').value.trim().toLowerCase(), pass=$('#aPass').value, err=$('#authErr'); err.textContent='';
-  if(!EMAIL_RE.test(email)) return err.textContent='Разрешены только адреса @gmail.com и @mail.ru';
-  if(loginMode==='reg'){
-    const name=$('#rName').value.trim();
-    if(!name) return err.textContent='Введите имя';
-    if(pass.length<4) return err.textContent='Пароль минимум 4 символа';
-    if(pass!==$('#rPass2').value) return err.textContent='Пароли не совпадают';
-    if(DB.users[email]) return err.textContent='Такой аккаунт уже есть — войдите';
-    DB.users[email]={name,pass:hashPass(pass)}; LS.set('sq_users',DB.users);
-  } else {
-    const u=DB.users[email];
-    if(!u||u.pass!==hashPass(pass)) return err.textContent='Неверный email или пароль';
-  }
-  DB.session=email; LS.set('sq_session',email); enterApp();
-};
-['aEmail','aPass','rPass2'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')$('#authGo').click()}));
-
-/* ==================== ВКЛАДКИ ==================== */
-let tabs=[], activeId=1, nextId=2;
-function newTabObj(){return{id:nextId++,pinned:false,stack:[{view:'newtab'}],pos:0}}
-function cur(){return tabs.find(t=>t.id===activeId)}
-function topView(t){return t.stack[t.pos]}           /* ← переименовано: 'top' занято браузером */
-function favFor(t){const v=topView(t);
-  if(v.view==='results')return'🔎';
-  if(v.view==='site'||v.view==='blocked')return'🌐';
-  return'S'}
-function titleFor(t){const v=topView(t);
-  if(v.view==='results')return v.query+' — SkyQuiry';
-  if(v.view==='site')return v.host;
-  if(v.view==='blocked')return'Доступ ограничен';
-  return'Новая вкладка'}
-function renderTabs(){
-  const bar=$('#tabs'); bar.innerHTML='';
-  tabs.sort((a,b)=>(b.pinned-a.pinned));
-  tabs.forEach(t=>{
-    const el=document.createElement('div');
-    el.className='tab'+(t.id===activeId?' active':'')+(t.pinned?' pinned':'');
-    el.innerHTML=`<span class="fav">${favFor(t)}</span><span class="ttitle">${esc(titleFor(t))}</span>
-      <button class="pinb" title="Закрепить/открепить">${t.pinned?'📍':'📌'}</button>
-      <button class="closer" title="Закрыть">×</button>`;
-    el.onclick=e=>{
-      if(e.target.closest('.closer'))closeTab(t.id);
-      else if(e.target.closest('.pinb')){t.pinned=!t.pinned;renderTabs()}
-      else{activeId=t.id;renderTabs();renderView()}
-    };
-    el.oncontextmenu=e=>{e.preventDefault();t.pinned=!t.pinned;renderTabs()};
-    bar.appendChild(el);
-  });
-}
-function closeTab(id){
-  tabs=tabs.filter(t=>t.id!==id);
-  if(!tabs.length){tabs=[newTabObj()];activeId=tabs[0].id}
-  else if(activeId===id)activeId=tabs[0].id;
-  renderTabs();renderView();save();
-}
-$('#newTabBtn').onclick=()=>{const t=newTabObj();tabs.push(t);activeId=t.id;renderTabs();renderView();save()};
-
-/* ==================== НАВИГАЦИЯ ==================== */
-function navigate(entry){
-  const t=cur();
-  t.stack=t.stack.slice(0,t.pos+1); t.stack.push(entry); t.pos=t.stack.length-1;
-  renderTabs();renderView();save();
-}
-function looksLikeUrl(s){return !/\s/.test(s)&&/^([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i.test(s.replace(/^https?:\/\//,''))}
-function hostOf(u){return u.replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'')}
-$('#addr').addEventListener('keydown',e=>{if(e.key==='Enter')go($('#addr').value)});
-$('#bigInput').addEventListener('keydown',e=>{if(e.key==='Enter')go(e.target.value)});
-$('#bigGo').onclick=()=>go($('#bigInput').value);
-$('#resGo').onclick=()=>go($('#resInput').value);
-$('#resInput').addEventListener('keydown',e=>{if(e.key==='Enter')go(e.target.value)});
-function go(val){
-  val=val.trim(); if(!val)return;
-  if(looksLikeUrl(val)){
-    if(!val.startsWith('http'))val='https://'+val;
-    const host=hostOf(val);
-    const rule=activeRule(host);
-    if(rule&&usedFor(host)>=limitSec(rule))navigate({view:'blocked',url:val,host});
-    else navigate({view:'site',url:val,host});
-  } else navigate({view:'results',query:val});
-}
-$('#backBtn').onclick=()=>{const t=cur();if(t.pos>0){t.pos--;renderTabs();renderView()}};
-$('#fwdBtn').onclick=()=>{const t=cur();if(t.pos<t.stack.length-1){t.pos++;renderTabs();renderView()}};
-$('#reloadBtn').onclick=renderView;
-
-/* ==================== РОДИТЕЛЬСКИЙ КОНТРОЛЬ ==================== */
-function limitSec(r){
-  const u1=r.u1==='h'?3600:60, u2=r.u2==='m'?60:1;
-  return r.n1*u1+r.n2*u2;
-}
-function activeRule(host){
-  const p=S.settings.parental;
-  if(!p.enabled)return null;
-  return p.rules.find(r=>host.includes(r.site.toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'')))||null;
-}
-function usedFor(host){return S.usage[host]||0}
-setInterval(()=>{
-  if(S.usageDay!==today()){S.usage={};S.usageDay=today()}
-  const v=topView(cur());
-  if(v.view==='site'){
-    const r=activeRule(v.host);
-    if(r){
-      S.usage[v.host]=usedFor(v.host)+1;
-      if(usedFor(v.host)>=limitSec(r)){navigate({view:'blocked',url:v.url,host:v.host})}
-      renderParRules();
+document.getElementById('searchBox').addEventListener('keypress', async (e) => {
+  if (e.key !== 'Enter') return;
+  const q = e.target.value.trim();
+  if (!q) return;
+  document.getElementById('results').innerHTML = '<p class="status">🔍 Ищу...</p>';
+  try {
+    const results = await search(q);
+    if (!results.length) {
+      document.getElementById('results').innerHTML = '<p class="status">Ничего не найдено</p>';
+      return;
     }
+    document.getElementById('results').innerHTML = results.map(r => `
+      <div class="result">
+        <a href="${r.url}" target="_blank">${r.title}</a>
+        <div class="url">${r.url}</div>
+        <div class="desc">${r.desc}</div>
+      </div>`).join('');
+  } catch (err) {
+    document.getElementById('results').innerHTML =
+      `<p class="status" style="color:#d33">Ошибка: ${err.message}. Попробуй ещё раз.</p>`;
   }
-  save();
-},1000);
-
-/* ==================== РЕНДЕР ВИДОВ ==================== */
-function renderView(){
-  const v=topView(cur());
-  $('#view-newtab').hidden=v.view!=='newtab';
-  $('#view-results').hidden=v.view!=='results';
-  $('#view-site').hidden=!(v.view==='site'||v.view==='blocked');
-  $('#editPageBtn').style.display=v.view==='newtab'?'block':'none';
-  $('#addr').value=v.view==='results'?v.query:(v.url||'');
-  if(v.view==='newtab')renderTiles();
-  if(v.view==='results'){
-    $('#resInput').value=v.query;
-    $$('#resTabs button').forEach((b,i)=>b.classList.toggle('on',i===0));
-    renderResults(v.query);
-  }
-  if(v.view==='site')$('#siteBox').innerHTML=`<h3>🌐 ${esc(v.host)}</h3>
-    <p>Страница <b>${esc(v.url)}</b>. SkyQuiry показывает, как устроен переход — в реальном браузере здесь открылся бы сам сайт.</p>
-    <button class="btn blue" onclick="window.open('${esc(v.url)}','_blank')">Открыть сайт</button>`;
-  if(v.view==='blocked'){const r=activeRule(v.host);
-    $('#siteBox').innerHTML=`<h3>⛔ Доступ ограничен</h3>
-      <p>Родительский контроль: лимит для <b>${esc(v.host)}</b> (${fmtLeft(limitSec(r))}) на сегодня исчерпан.</p>`}
-}
-
-/* ==================== ПОИСК (имитация выдачи) ==================== */
-const POOL=[
- {d:'ru.wikipedia.org',n:'Википедия',i:'📚'},
- {d:'www.youtube.com',n:'YouTube',i:'▶️'},
- {d:'vk.com',n:'ВКонтакте',i:'🔵'},
- {d:'habr.com',n:'Хабр',i:'💻'},
- {d:'pikabu.ru',n:'Пикабу',i:'🐭'},
- {d:'otvet.mail.ru',n:'Ответы Mail.ru',i:'💬'},
- {d:'www.reddit.com',n:'Reddit',i:'👽'},
- {d:'stackoverflow.com',n:'Stack Overflow',i:'🧩'},
- {d:'www.tiktok.com',n:'TikTok',i:'🎵'},
- {d:'rutube.ru',n:'Rutube',i:'📺'},
- {d:'yandex.ru',n:'Яндекс',i:'🟡'},
- {d:'www.google.com',n:'Google',i:'🔎'}];
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-function renderResults(q){
-  let res=POOL.map(p=>({title:`${cap(q)} — ${p.n}`,url:`https://${p.d}/search?q=${encodeURIComponent(q)}`,
-    host:p.d,i:p.i,desc:`${cap(q)}: определение, свежие новости, видео и обсуждения по запросу «${esc(q)}» на сайте ${p.n}.`}))
-    .sort((a,b)=>(a.host.length*7+b.host.length)%3-(a.host.length+b.host.length*5)%3);
-  const bad=S.settings.filter.map(f=>f.toLowerCase());
-  res=res.filter(r=>!bad.some(f=>r.host.includes(f)));
-  $('#resList').innerHTML=res.length?res.map(r=>`<div class="res">
-    <div class="host"><span class="fav">${r.i}</span>${r.host}</div>
-    <a href="${esc(r.url)}" target="_blank">${esc(r.title)}</a>
-    <div class="url">${esc(r.url)}</div><div class="desc">${r.desc}</div></div>`).join('')
-    :'<p style="color:var(--muted);text-align:center">Ничего не найдено — возможно, все сайты скрыты фильтрами.</p>';
-}
-$$('#resTabs button').forEach(b=>b.onclick=()=>{
-  $$('#resTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  const v=topView(cur()); if(v.view!=='results')return;
-  const name=b.textContent.trim();
-  if(name==='Поиск')renderResults(v.query);
-  else $('#resList').innerHTML=`<p style="color:var(--muted);text-align:center;padding:40px">🚧 Раздел «${esc(name)}» появится в следующей версии.</p>`;
 });
-
-/* ==================== ТАБЛО ==================== */
-function renderTiles(){
-  const w=$('#tiles'); w.innerHTML='';
-  S.newtab.tiles.forEach((t,i)=>{
-    const el=document.createElement('div'); el.className='tile';
-    el.innerHTML=`<span class="del" data-i="${i}">×</span><span class="ico">🌐</span><span class="nm">${esc(t.t)}</span>`;
-    el.onclick=e=>{if(e.target.closest('.del')){S.newtab.tiles.splice(i,1);renderTiles();save()}else go(t.u)};
-    w.appendChild(el);
-  });
-  const add=document.createElement('div'); add.className='tile add'; add.textContent='＋';
-  add.onclick=openTileModal;
-  w.appendChild(add);
-}
-function openTileModal(){$('#modal').hidden=false;$('#tileName').value=$('#tileUrl').value='';$('#tileName').focus()}
-$('#tileSave').onclick=()=>{
-  const t=$('#tileName').value.trim(), u=$('#tileUrl').value.trim();
-  if(t&&u){S.newtab.tiles.push({t,u:u.startsWith('http')?u:'https://'+u});renderTiles();save()}
-  $('#modal').hidden=true;
-};
-$('#tileCancel').onclick=()=>$('#modal').hidden=true;
-
-/* ==================== ЧАСЫ / ПОГОДА ==================== */
-const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], MO=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-const WEATHER=[['☁','−8°'],['🌤','+1°'],['❄','−12°'],['🌧','+4°'],['⛅','−2°']];
-setInterval(()=>{
-  const d=new Date(), nt=$('#view-newtab');
-  const time=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-  const date=`${WD[d.getDay()]}, ${d.getDate()} ${MO[d.getMonth()]}`;
-  nt.querySelector('#clock').textContent=S.newtab.showTime?time:'';
-  nt.querySelector('#dDate').textContent=S.newtab.showDate?date:'';
-  nt.querySelector('#dWeather').textContent=S.newtab.showWeather?WEATHER[d.getDate()%5].join(' '):'';
-},1000);
-
-/* ==================== ПАНЕЛЬ РЕДАКТИРОВАНИЯ ГЛАВНОЙ ==================== */
-$('#editPageBtn').onclick=()=>{syncEditPanel();$('#editPanel').classList.add('open')};
-$$('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).classList.remove('open'));
-$('#tilesConfig').onclick=()=>{$('#editPanel').classList.remove('open');openTileModal()};
-function syncEditPanel(){
-  $('#tgTime').checked=S.newtab.showTime; $('#tgDate').checked=S.newtab.showDate;
-  $('#tgWeather').checked=S.newtab.showWeather; $('#tgDaily').checked=S.newtab.daily;
-  $$('.bgThumb').forEach(b=>b.classList.toggle('on',b.dataset.bg===S.newtab.bg));
-}
-['tgTime','tgDate','tgWeather','tgDaily'].forEach(id=>$('#'+id).onchange=e=>{
-  S.newtab[{tgTime:'showTime',tgDate:'showDate',tgWeather:'showWeather',tgDaily:'daily'}[id]]=e.target.checked;save()});
-$('#bgGrid').onclick=e=>{const b=e.target.closest('.bgThumb');if(!b)return;
-  S.newtab.bg=b.dataset.bg;applyBg();syncEditPanel();save()};
-function applyBg(){
-  const nt=$('#view-newtab');
-  if(S.newtab.bg==='custom'&&S.newtab.customCss){nt.style.background=S.newtab.customCss;nt.style.backgroundSize='cover';nt.style.backgroundPosition='center';nt.dataset.bg='custom'}
-  else{nt.style.background='';nt.dataset.bg=S.newtab.bg}
-}
-$('#uploadBg').onclick=()=>$('#bgFile').click();
-$('#bgFile').onchange=e=>{
-  const f=e.target.files[0]; if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{S.newtab.customCss=`url(${r.result})`;S.newtab.bg='custom';applyBg();syncEditPanel();save()};
-  r.readAsDataURL(f);
-};
-$('#openSettingsFromEdit').onclick=()=>{$('#editPanel').classList.remove('open');$('#settingsPanel').classList.add('open')};
-
-/* ==================== ПАНЕЛЬ НАСТРОЕК ==================== */
-$('#settingsBtn').onclick=()=>{syncSettings();$('#settingsPanel').classList.add('open')};
-function syncSettings(){
-  $('#whoami').textContent=`Аккаунт: ${DB.session}`;
-  $('#tgAnim').checked=S.settings.animations; $('#tgDark').checked=S.settings.theme==='dark';
-  $('#tgInc').checked=S.settings.incognito; $('#tgPar').checked=S.settings.parental.enabled;
-  $('#parChild').value=S.settings.parental.child||'';
-  renderFilterChips(); renderParRules();
-}
-$('#tgAnim').onchange=e=>{S.settings.animations=e.target.checked;document.body.classList.toggle('no-anim',!e.target.checked);save()};
-$('#tgDark').onchange=e=>{S.settings.theme=e.target.checked?'dark':'light';document.body.classList.toggle('dark',e.target.checked);save()};
-$('#tgInc').onchange=e=>{S.settings.incognito=e.target.checked;$('#incBadge').hidden=!e.target.checked;save()};
-$('#filterAdd').onclick=()=>{
-  const v=$('#filterIn').value.trim().toLowerCase();
-  if(v&&!S.settings.filter.includes(v)){S.settings.filter.push(v);$('#filterIn').value='';renderFilterChips();
-    if(topView(cur()).view==='results')renderResults(topView(cur()).query);save()}
-};
-$('#filterIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#filterAdd').click()});
-function renderFilterChips(){
-  $('#filterChips').innerHTML=S.settings.filter.map((f,i)=>`<span class="chip">${esc(f)}<b data-i="${i}">×</b></span>`).join('');
-  $$('#filterChips b').forEach(b=>b.onclick=()=>{S.settings.filter.splice(+b.dataset.i,1);renderFilterChips();
-    if(topView(cur()).view==='results')renderResults(topView(cur()).query);save()});
-}
-$('#tgPar').onchange=e=>{S.settings.parental.enabled=e.target.checked;renderParRules();save()};
-$('#parChild').onchange=e=>{
-  const v=e.target.value.trim().toLowerCase();
-  if(v&&!EMAIL_RE.test(v)){alert('Только @gmail.com или @mail.ru');e.target.value=S.settings.parental.child;return}
-  S.settings.parental.child=v;save();
-};
-$('#parAdd').onclick=()=>{
-  const site=$('#parSite').value.trim(); if(!site)return;
-  const r={site,n1:+$('#parN1').value||0,u1:$('#parU1').value,n2:+$('#parN2').value||0,u2:$('#parU2').value};
-  S.settings.parental.rules.push(r); $('#parSite').value=''; renderParRules(); save();
-};
-$('#parSite').addEventListener('keydown',e=>{if(e.key==='Enter')$('#parAdd').click()});
-function renderParRules(){
-  $('#parRules').innerHTML=S.settings.parental.rules.map((r,i)=>{
-    const lim=limitSec(r), used=usedFor(hostOf(r.site)), left=Math.max(0,lim-used);
-    return`<div class="rule"><div class="top"><span class="site">${esc(r.site)}</span>
-      <span>${left<=0?'<span class="over">лимит исчерпан</span>':`<span class="left">осталось ${fmtLeft(left)}</span>`}
-      <b style="color:#d33;cursor:pointer;margin-left:8px" data-i="${i}">×</b></div>
-      <div style="color:var(--muted);font-size:12px">лимит: ${fmtLeft(lim)}</div></div>`;
-  }).join('');
-  $$('#parRules b').forEach(b=>b.onclick=()=>{S.settings.parental.rules.splice(+b.dataset.i,1);renderParRules();save()});
-}
-$('#logoutBtn').onclick=()=>{save();DB.session=null;LS.set('sq_session',null);location.reload()};
-
-/* ==================== СОХРАНЕНИЕ / ЗАГРУЗКА ==================== */
-function save(){
-  if(S.settings.incognito){
-    LS.set('sq_state_'+DB.session,{...S,stack:[{view:'newtab'}],usage:S.usage}); return;
-  }
-  LS.set('sq_state_'+DB.session,S);
-}
-function enterApp(){
-  S=Object.assign(DEFAULTS(),LS.get('sq_state_'+DB.session,{}));
-  S.settings.parental=Object.assign({enabled:false,child:'',rules:[]},S.settings.parental||{});
-  document.body.classList.toggle('dark',S.settings.theme==='dark');
-  document.body.classList.toggle('no-anim',!S.settings.animations);
-  $('#incBadge').hidden=!S.settings.incognito;
-  $('#auth').hidden=true; $('#app').hidden=false;
-  tabs=[newTabObj()];
-  activeId=tabs[0].id;
-  applyBg(); renderTabs(); renderView();
-  const q=new URLSearchParams(location.search).get('q');
-  if(q)go(q);
-}
-if(DB.session&&DB.users[DB.session])enterApp();
 </script>
+
 </body>
 </html>
