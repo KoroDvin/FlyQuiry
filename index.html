@@ -4,79 +4,113 @@
 <meta charset="utf-8">
 <title>FlyQuiry</title>
 <style>
-  body { font-family: 'Segoe UI', Arial; margin: 0; padding: 40px; background: #f0f8ff; }
-  h1 { color: #00AFF0; text-align: center; font-size: 40px; margin-bottom: 10px; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial; margin: 0; padding: 40px; background: #f0f8ff; color: #0e2733; }
+  h1 { color: #00AFF0; text-align: center; font-size: 42px; margin: 0 0 4px; }
   h1 i { color: #75C800; font-style: normal; }
-  #searchBox { width: 100%; max-width: 600px; padding: 15px; font-size: 18px;
-    border: 2px solid #00AFF0; border-radius: 10px; display: block; margin: 20px auto; }
-  #results { max-width: 800px; margin: 0 auto; }
-  .result { background: white; padding: 20px; margin: 15px 0; border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-  .result a { color: #00AFF0; font-size: 20px; text-decoration: none; font-weight: bold; }
+  .sub { text-align: center; color: #5a7a8a; font-size: 14px; margin-bottom: 24px; }
+  #searchBox { width: 100%; max-width: 620px; padding: 16px 18px; font-size: 18px;
+    border: 2px solid #00AFF0; border-radius: 12px; display: block; margin: 0 auto 14px; outline: none; }
+  #searchBox:focus { box-shadow: 0 0 0 4px rgba(0,175,240,.18); }
+  .quick { text-align: center; margin-bottom: 24px; }
+  .quick a { display: inline-block; background: #75C800; color: #fff; text-decoration: none;
+    padding: 8px 14px; border-radius: 20px; font-size: 13px; margin: 4px; font-weight: 600; }
+  .quick a:hover { background: #5da100; }
+  #results { max-width: 820px; margin: 0 auto; }
+  .result { background: #fff; padding: 18px 20px; margin: 12px 0; border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,40,70,.08); }
+  .result a { color: #00AFF0; font-size: 19px; text-decoration: none; font-weight: 600; }
   .result a:hover { text-decoration: underline; }
-  .result .url { color: #75C800; font-size: 13px; margin-top: 5px; }
-  .result .desc { color: #555; font-size: 15px; margin-top: 8px; line-height: 1.5; }
-  .status { text-align: center; color: #888; padding: 20px; }
+  .result .url { color: #75C800; font-size: 12.5px; margin-top: 4px; }
+  .result .desc { color: #445; font-size: 14.5px; margin-top: 8px; line-height: 1.5; }
+  .card { background: #eafff0; border-left: 5px solid #75C800; padding: 16px 20px;
+    border-radius: 10px; margin: 14px 0; }
+  .card h3 { margin: 0 0 6px; color: #00AFF0; }
+  .status { text-align: center; color: #888; padding: 18px; }
+  .err { color: #d33; font-size: 13px; text-align: center; margin-top: 10px; word-break: break-all; }
 </style>
 </head>
 <body>
 
 <h1>🔍 Fly<i>Quiry</i></h1>
+<p class="sub">Поиск по знаниям + быстрые переходы в полный веб</p>
 <input type="text" id="searchBox" placeholder="Введите запрос и нажмите Enter...">
+<div class="quick" id="quick"></div>
 <div id="results"></div>
+<div class="err" id="err"></div>
 
 <script>
-// Несколько CORS-прокси на выбор (если один не работает, пробуем следующий)
-const PROXIES = [
-  'https://api.allorigins.win/raw?url=',
-  'https://corsproxy.io/?',
-  'https://thingproxy.freeboard.io/fetch/'
-];
+const strip = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; };
 
-const SEARCH_URL = 'https://html.duckduckgo.com/html/?q=';
-
-async function search(query) {
-  for (const proxy of PROXIES) {
-    try {
-      const res = await fetch(proxy + encodeURIComponent(SEARCH_URL + encodeURIComponent(query)));
-      if (!res.ok) continue;
-      const html = await res.text();
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
-      const results = [...doc.querySelectorAll('.result__body')].map(el => ({
-        title: el.querySelector('.result__title')?.textContent.trim() || 'Без названия',
-        url: el.querySelector('.result__a')?.href || '#',
-        desc: el.querySelector('.result__snippet')?.textContent.trim() || ''
-      }));
-      if (results.length > 0) return results;
-    } catch (e) {
-      continue;
-    }
-  }
-  return [];
+// 1) Wikipedia API — работает из браузера напрямую (origin=*)
+async function wikiSearch(query) {
+  const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=15&origin=*&format=json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Wikipedia HTTP ' + res.status);
+  const data = await res.json();
+  return (data.query?.search || []).map(s => ({
+    title: s.title,
+    url: `https://ru.wikipedia.org/?curid=${s.pageid}`,
+    desc: strip(s.snippet) + '…'
+  }));
 }
 
-document.getElementById('searchBox').addEventListener('keypress', async (e) => {
-  if (e.key !== 'Enter') return;
-  const q = e.target.value.trim();
+// 2) DuckDuckGo Instant Answers через JSONP (тоже без прокси)
+function ddgInstant(query) {
+  return new Promise(resolve => {
+    const cb = 'ddg_' + Date.now();
+    window[cb] = d => { resolve(d); delete window[cb]; s.remove(); };
+    const s = document.createElement('script');
+    s.src = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1&callback=${cb}`;
+    s.onerror = () => resolve(null);
+    document.body.appendChild(s);
+    setTimeout(() => resolve(null), 4000);
+  });
+}
+
+function renderQuick(query) {
+  const q = encodeURIComponent(query);
+  $('#quick').innerHTML = [
+    ['Google', `https://www.google.com/search?q=${q}`],
+    ['Яндекс', `https://yandex.ru/search/?text=${q}`],
+    ['YouTube', `https://www.youtube.com/results?search_query=${q}`],
+    ['DuckDuckGo', `https://duckduckgo.com/?q=${q}`],
+    ['Весь веб →', `https://www.google.com/search?q=${q}`]
+  ].map(([n,u]) => `<a href="${u}" target="_blank">${n}</a>`).join('');
+}
+
+const $ = s => document.querySelector(s);
+
+async function run() {
+  const q = $('#searchBox').value.trim();
   if (!q) return;
-  document.getElementById('results').innerHTML = '<p class="status">🔍 Ищу...</p>';
-  
-  const results = await search(q);
-  
-  if (!results.length) {
-    document.getElementById('results').innerHTML = 
-      '<p class="status">Не удалось получить результаты. Попробуйте ещё раз или проверьте интернет.</p>';
-    return;
+  $('#err').textContent = '';
+  $('#results').innerHTML = '<p class="status">🔍 Ищу...</p>';
+  renderQuick(q);
+  try {
+    const [wiki, ddg] = await Promise.all([wikiSearch(q), ddgInstant(q)]);
+    let html = '';
+    if (ddg && (ddg.AbstractText || ddg.Answer)) {
+      html += `<div class="card"><h3>${ddg.Heading || 'Ответ'}</h3>
+        <div>${ddg.AbstractText || ddg.Answer}</div>
+        ${ddg.AbstractURL ? `<div class="url">${ddg.AbstractURL}</div>` : ''}</div>`;
+    }
+    if (wiki.length) {
+      html += wiki.map(r => `<div class="result">
+        <a href="${r.url}" target="_blank">${r.title}</a>
+        <div class="url">${r.url}</div>
+        <div class="desc">${r.desc}</div></div>`).join('');
+    } else if (!html) {
+      html = '<p class="status">Ничего не найдено в базе знаний. Используй кнопки «весь веб» выше.</p>';
+    }
+    $('#results').innerHTML = html;
+  } catch (e) {
+    $('#results').innerHTML = '<p class="status">Не удалось получить результаты.</p>';
+    $('#err').textContent = 'Диагностика: ' + e.message + ' | протокол: ' + location.protocol;
   }
-  
-  document.getElementById('results').innerHTML = results.map(r => `
-    <div class="result">
-      <a href="${r.url}" target="_blank">${r.title}</a>
-      <div class="url">${r.url}</div>
-      <div class="desc">${r.desc}</div>
-    </div>`).join('');
-});
+}
+
+$('#searchBox').addEventListener('keypress', e => { if (e.key === 'Enter') run(); });
 </script>
 
 </body>
