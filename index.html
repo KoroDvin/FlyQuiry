@@ -715,36 +715,67 @@ async function doSearch() {
   $('#searchResult').innerHTML = `По запросу: «<b>${q}</b>» ищем...`;
   $('#resultsList').innerHTML = '';
 
-  // Обновляем внешние ссылки
   const eq = encodeURIComponent(q);
   $('#extGoogle').href = `https://www.google.com/search?q=${eq}`;
   $('#extYandex').href = `https://yandex.ru/search/?text=${eq}`;
   $('#extDDG').href = `https://duckduckgo.com/?q=${eq}`;
 
+  let allResults = [];
+
+  // 1. DuckDuckGo через CORS-прокси
   try {
-    const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${eq}&srlimit=10&origin=*&format=json`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const results = data.query?.search || [];
-
-    if (!results.length) {
-      $('#searchResult').innerHTML = `По запросу: «<b>${q}</b>» не найдено результатов.`;
-      return;
+    const ddgUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://html.duckduckgo.com/html/?q=${eq}`)}`;
+    const ddgRes = await fetch(ddgUrl);
+    if (ddgRes.ok) {
+      const html = await ddgRes.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const ddgResults = [...doc.querySelectorAll('.result__body')].map(el => ({
+        title: el.querySelector('.result__title')?.textContent?.trim() || 'Без названия',
+        url: el.querySelector('.result__a')?.href || '#',
+        desc: el.querySelector('.result__snippet')?.textContent?.trim() || '',
+        source: 'DuckDuckGo'
+      }));
+      allResults = allResults.concat(ddgResults);
     }
-
-    $('#searchResult').innerHTML = `Найдено результатов: <b>${results.length}</b> по запросу «<b>${q}</b>»`;
-    $('#resultsList').innerHTML = results.map(r => {
-      const host = 'ru.wikipedia.org';
-      const blocked = isSiteBlocked(host);
-      return `<div class="result-item ${blocked ? 'blocked' : ''}">
-        <a href="#" onclick="handleLinkClick('${host}','https://ru.wikipedia.org/?curid=${r.pageid}');return false;">${r.title}</a>
-        <div class="url">ru.wikipedia.org</div>
-        <div class="desc">${r.snippet.replace(/<[^>]*>/g,'')}...</div>
-      </div>`;
-    }).join('');
   } catch (e) {
-    $('#searchResult').innerHTML = `По запросу: «<b>${q}</b>» произошла ошибка поиска.`;
+    console.error('DuckDuckGo error:', e);
   }
+
+  // 2. Wikipedia
+  try {
+    const wikiUrl = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${eq}&srlimit=5&origin=*&format=json`;
+    const wikiRes = await fetch(wikiUrl);
+    if (wikiRes.ok) {
+      const wikiData = await wikiRes.json();
+      const wikiResults = (wikiData.query?.search || []).map(r => ({
+        title: r.title,
+        url: `https://ru.wikipedia.org/?curid=${r.pageid}`,
+        desc: r.snippet.replace(/<[^>]*>/g, '') + '...',
+        source: 'Wikipedia'
+      }));
+      allResults = allResults.concat(wikiResults);
+    }
+  } catch (e) {
+    console.error('Wikipedia error:', e);
+  }
+
+  if (!allResults.length) {
+    $('#searchResult').innerHTML = `По запросу: «<b>${q}</b>» не найдено результатов.`;
+    return;
+  }
+
+  $('#searchResult').innerHTML = `Найдено результатов: <b>${allResults.length}</b> по запросу «<b>${q}</b>»`;
+  
+  $('#resultsList').innerHTML = allResults.map(r => {
+    const host = new URL(r.url).hostname;
+    const blocked = isSiteBlocked(host);
+    return `<div class="result-item ${blocked ? 'blocked' : ''}">
+      <a href="#" onclick="handleLinkClick('${host}','${r.url}');return false;">${r.title}</a>
+      <div class="url">${host} <span style="color:#999;font-size:11px">(${r.source})</span></div>
+      <div class="desc">${r.desc}</div>
+    </div>`;
+  }).join('');
 }
 
 // ===== ЧЁРНЫЙ / БЕЛЫЙ СПИСКИ =====
