@@ -62,7 +62,7 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 .result-item .url { color: var(--success); font-size: 12px; margin-top: 4px; }
 .result-item .desc { color: #555; font-size: 14px; margin-top: 6px; line-height: 1.5; }
 .result-item .source { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-left: 8px; }
-.source-google { background: #e3f2fd; color: #1976d2; }
+.source-ddg { background: #fff3cd; color: #856404; }
 .source-wiki { background: #e8f5e9; color: #388e3c; }
 
 .external-links { max-width: 700px; margin: 30px auto; padding: 0 20px; display: flex; gap: 10px; justify-content: center; }
@@ -255,10 +255,6 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 <div class="toast" id="toast"></div>
 
 <script>
-// ===== НАСТРОЙКИ ПОИСКА =====
-const GOOGLE_API_KEY = 'AIzaSyBh3ZpCD6VQN-UxDyKyF5ILTnuqbnzzPm8';
-const GOOGLE_CSE_ID = 'c73e0a923bc4d48a6';
-
 // ===== ДАННЫЕ =====
 const DEFAULT_BLACKLIST = [
   'pornhub.com','xvideos.com','xnxx.com','redtube.com',
@@ -315,7 +311,7 @@ function enterApp() {
 }
 if (session && users[session]) enterApp();
 
-// ===== ПОИСК (КОМБО: Google + Wikipedia) =====
+// ===== ПОИСК (DuckDuckGo + Wikipedia) =====
 $('#searchBtn').onclick = doSearch;
 $('#searchInput').onkeypress = e => { if (e.key === 'Enter') doSearch(); };
 
@@ -333,43 +329,51 @@ async function doSearch() {
 
   let allResults = [];
 
-  // 1. Google Custom Search
+  // 1. DuckDuckGo Instant Answers
   try {
-    const googleUrl = `https://www.googleapis.com/customsearch/v1?key=${GOOGLE_API_KEY}&cx=${GOOGLE_CSE_ID}&q=${eq}&num=10&safe=active`;
-    const googleRes = await fetch(googleUrl);
-    if (googleRes.ok) {
-      const googleData = await googleRes.json();
-      if (googleData.error) {
-        console.error('Google API error:', googleData.error);
-      } else {
-        const googleResults = (googleData.items || []).map(r => ({
-          title: r.title,
-          url: r.link,
-          desc: r.snippet || '',
-          source: 'google'
-        }));
-        allResults = allResults.concat(googleResults);
+    const ddgUrl = `https://api.duckduckgo.com/?q=${eq}&format=json&no_redirect=1&no_html=1`;
+    const res = await fetch(ddgUrl);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.AbstractText) {
+        allResults.push({
+          title: data.Heading || q,
+          url: data.AbstractURL || '#',
+          desc: data.AbstractText,
+          source: 'ddg'
+        });
       }
-    } else {
-      console.error('Google HTTP error:', googleRes.status);
+      if (data.RelatedTopics) {
+        data.RelatedTopics.slice(0, 5).forEach(t => {
+          if (t.Text && t.FirstURL) {
+            allResults.push({
+              title: t.Text.split(' - ')[0] || t.Text,
+              url: t.FirstURL,
+              desc: t.Text,
+              source: 'ddg'
+            });
+          }
+        });
+      }
     }
   } catch (e) {
-    console.error('Google fetch error:', e);
+    console.error('DDG error:', e);
   }
 
   // 2. Wikipedia
   try {
-    const wikiUrl = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${eq}&srlimit=5&origin=*&format=json`;
-    const wikiRes = await fetch(wikiUrl);
-    if (wikiRes.ok) {
-      const wikiData = await wikiRes.json();
-      const wikiResults = (wikiData.query?.search || []).map(r => ({
-        title: r.title,
-        url: `https://ru.wikipedia.org/?curid=${r.pageid}`,
-        desc: r.snippet.replace(/<[^>]*>/g, '') + '...',
-        source: 'wiki'
-      }));
-      allResults = allResults.concat(wikiResults);
+    const wikiUrl = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${eq}&srlimit=10&origin=*&format=json`;
+    const res = await fetch(wikiUrl);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.query?.search) {
+        allResults = allResults.concat(data.query.search.map(r => ({
+          title: r.title,
+          url: `https://ru.wikipedia.org/?curid=${r.pageid}`,
+          desc: r.snippet.replace(/<[^>]*>/g, '') + '...',
+          source: 'wiki'
+        })));
+      }
     }
   } catch (e) {
     console.error('Wiki error:', e);
@@ -380,17 +384,17 @@ async function doSearch() {
     return;
   }
 
-  $('#searchResult').innerHTML = `Найдено результатов: <b>${allResults.length}</b> по запросу «<b>${q}</b>»`;
+  $('#searchResult').innerHTML = `Найдено: <b>${allResults.length}</b> по запросу «<b>${q}</b>»`;
   
   $('#resultsList').innerHTML = allResults.map(r => {
     let host = 'unknown';
     try { host = new URL(r.url).hostname; } catch(e) {}
     const blocked = isSiteBlocked(host);
-    const sourceBadge = r.source === 'google' 
-      ? '<span class="source source-google">Google</span>' 
+    const badge = r.source === 'ddg' 
+      ? '<span class="source source-ddg">DuckDuckGo</span>' 
       : '<span class="source source-wiki">Wikipedia</span>';
     return `<div class="result-item ${blocked ? 'blocked' : ''} ${r.source === 'wiki' ? 'wiki' : ''}">
-      <a href="#" onclick="handleLinkClick('${host}','${r.url}');return false;">${r.title}${sourceBadge}</a>
+      <a href="#" onclick="handleLinkClick('${host}','${r.url}');return false;">${r.title}${badge}</a>
       <div class="url">${host}</div>
       <div class="desc">${r.desc}</div>
     </div>`;
