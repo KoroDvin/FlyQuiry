@@ -1,0 +1,29 @@
+use_default_settings: true
+
+server:
+  secret_key: "9f3a7c2e1b8d4056a1c7e0d2b5f83a6c"
+  bind_address: "0.0.0.0"
+  port: 8080
+  limiter: false
+  image_proxy: true
+
+search:
+  safe_search: 2
+  default_lang: "ru"
+  formats:
+    - html
+    - json
+
+engines:
+  - name: google
+    disabled: true
+  - name: bing
+    disabled: true
+  - name: duckduckgo
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: mojeek
+    disabled: false
+  - name: wikipedia
+    disabled: false
