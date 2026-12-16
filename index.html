@@ -44,28 +44,33 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 .btn-small { padding: 6px 14px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer; font-size: 13px; color: var(--dark); }
 .btn-small.danger { color: var(--danger); border-color: var(--danger); }
 
-.search-area { max-width: 700px; margin: 60px auto 40px; padding: 0 20px; }
+.search-area { max-width: 760px; margin: 50px auto 30px; padding: 0 20px; }
 .search-box { display: flex; }
 .search-box input { flex: 1; padding: 12px 16px; border: 2px solid var(--blue); border-right: none; border-radius: 4px 0 0 4px; font-size: 16px; outline: none; }
 .search-box button { padding: 12px 24px; background: var(--light); border: 2px solid var(--blue); border-radius: 0 4px 4px 0; cursor: pointer; font-size: 15px; color: var(--dark); }
 .search-box button:hover { background: #dfe6e9; }
 
-.search-result { max-width: 700px; margin: 0 auto; padding: 0 20px; font-size: 16px; color: var(--dark); }
+.search-result { max-width: 760px; margin: 0 auto; padding: 0 20px; font-size: 16px; color: var(--dark); }
 .search-result b { font-weight: 700; }
 
-.results-list { max-width: 700px; margin: 20px auto; padding: 0 20px; }
-.result-item { background: #fff; padding: 16px 20px; margin: 10px 0; border-radius: 4px; border-left: 4px solid var(--blue); }
-.result-item.blocked { border-left-color: var(--danger); background: #fff5f5; }
-.result-item.wiki { border-left-color: var(--success); }
-.result-item a { color: var(--blue-dark); font-size: 17px; text-decoration: none; font-weight: 600; }
-.result-item a:hover { text-decoration: underline; }
-.result-item .url { color: var(--success); font-size: 12px; margin-top: 4px; }
-.result-item .desc { color: #555; font-size: 14px; margin-top: 6px; line-height: 1.5; }
-.result-item .source { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-left: 8px; }
-.source-ddg { background: #fff3cd; color: #856404; }
-.source-wiki { background: #e8f5e9; color: #388e3c; }
+/* Контейнер виджета Google + стилизация под SkyDNS */
+#gcseWrap { max-width: 760px; margin: 20px auto; padding: 0 20px; }
+#gcseWrap .gsc-results { border: none; box-shadow: none; }
+#gcseWrap .gsc-result { background: #fff; padding: 16px 20px; margin: 10px 0; border-radius: 4px; border-left: 4px solid var(--blue); border: none; }
+#gcseWrap .gsc-result:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+#gcseWrap .gs-title a { color: var(--blue-dark) !important; font-size: 17px !important; font-weight: 600; text-decoration: none; }
+#gcseWrap .gs-title a:hover { text-decoration: underline; }
+#gcseWrap .gs-visibleUrl { color: var(--success) !important; font-size: 12px !important; }
+#gcseWrap .gs-snippet { color: #555 !important; font-size: 14px !important; line-height: 1.5 !important; }
+#gcseWrap .gsc-table-result { font-size: 14px !important; }
+#gcseWrap .gsc-cursor-box { margin: 20px 0 !important; }
+#gcseWrap .gsc-cursor-page { color: var(--blue) !important; }
+#gcseWrap .gsc-resultsHeader, #gcseWrap .gsc-tabsArea, #gcseWrap .gsc-refinementHeader { display: none !important; }
+#gcseWrap .gsc-above-wrapper-area { border: none; }
+#gcseWrap .gsc-result-info { color: var(--gray); font-size: 13px; }
+#gcseWrap .gsc-selected-option-container { display: none; }
 
-.external-links { max-width: 700px; margin: 30px auto; padding: 0 20px; display: flex; gap: 10px; justify-content: center; }
+.external-links { max-width: 760px; margin: 30px auto; padding: 0 20px; display: flex; gap: 10px; justify-content: center; }
 .external-links a { padding: 8px 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; color: var(--blue-dark); text-decoration: none; font-size: 13px; }
 .external-links a:hover { background: var(--light); }
 
@@ -98,7 +103,6 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 .site-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--light); border-radius: 4px; margin: 4px 0; font-size: 13px; }
 .site-item button { background: var(--danger); color: #fff; border: none; padding: 4px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; }
 .empty-list { color: var(--gray); font-size: 13px; padding: 8px 0; }
-
 .toast { position: fixed; bottom: 30px; right: 30px; background: var(--dark); color: #fff; padding: 12px 20px; border-radius: 4px; font-size: 14px; z-index: 2000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
 .toast.show { display: block; }
 </style>
@@ -110,45 +114,21 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
     <path d="M32 4 L8 14 L8 32 C8 46 18 56 32 60 C46 56 56 46 56 32 L56 14 Z" fill="#6ba4d4"/>
     <path d="M32 4 L56 14 L56 32 C56 46 46 56 32 60 L32 4 Z" fill="#2c3e50"/>
   </symbol>
-  <symbol id="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>
-  </symbol>
-  <symbol id="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-  </symbol>
-  <symbol id="warn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-  </symbol>
+  <symbol id="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></symbol>
+  <symbol id="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="warn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
 </svg>
 
 <div id="auth">
-  <div class="auth-logo">
-    <svg><use href="#shield"/></svg>
-    <h1><span>Fly</span>Quiry</h1>
-  </div>
-  <div class="auth-tabs">
-    <button id="tabLogin" class="active">Вход</button>
-    <button id="tabReg">Регистрация</button>
-  </div>
+  <div class="auth-logo"><svg><use href="#shield"/></svg><h1><span>Fly</span>Quiry</h1></div>
+  <div class="auth-tabs"><button id="tabLogin" class="active">Вход</button><button id="tabReg">Регистрация</button></div>
   <div class="auth-card">
     <div id="regFields" style="display:none">
       <input type="text" id="regName" placeholder="Имя">
-      <select id="regPlan">
-        <option value="">Выберите подписку...</option>
-        <option value="family">👨‍👩‍👧 Семейный</option>
-        <option value="school">🏫 Школьный/ВУЗ</option>
-        <option value="personal">👤 Личный</option>
-      </select>
+      <select id="regPlan"><option value="">Выберите подписку...</option><option value="family">👨‍👩‍👧 Семейный</option><option value="school">🏫 Школьный/ВУЗ</option><option value="personal">👤 Личный</option></select>
     </div>
-    <div class="input-wrap">
-      <svg><use href="#user-icon"/></svg>
-      <input type="email" id="authEmail" placeholder="Электронная почта">
-    </div>
-    <div class="input-wrap">
-      <svg><use href="#lock-icon"/></svg>
-      <input type="password" id="authPass" placeholder="Пароль">
-    </div>
+    <div class="input-wrap"><svg><use href="#user-icon"/></svg><input type="email" id="authEmail" placeholder="Электронная почта"></div>
+    <div class="input-wrap"><svg><use href="#lock-icon"/></svg><input type="password" id="authPass" placeholder="Пароль"></div>
     <div class="forgot"><a href="#">Забыли пароль?</a></div>
     <button class="btn-login" id="authBtn">Войти</button>
     <div class="err" id="authErr"></div>
@@ -159,10 +139,7 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 <div id="searchPage" style="display:none">
   <div class="header">
     <div class="header-left">
-      <div class="header-logo">
-        <svg><use href="#shield"/></svg>
-        <h1><span>Fly</span>Quiry</h1>
-      </div>
+      <div class="header-logo"><svg><use href="#shield"/></svg><h1><span>Fly</span>Quiry</h1></div>
       <span class="header-title">Безопасный поиск</span>
     </div>
     <div class="header-right">
@@ -179,7 +156,7 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
     </div>
   </div>
   <div class="search-result" id="searchResult"></div>
-  <div class="results-list" id="resultsList"></div>
+  <div id="gcseWrap"><div class="gcse-search"></div></div>
   <div class="external-links">
     <a href="#" id="extGoogle" target="_blank">Google</a>
     <a href="#" id="extYandex" target="_blank">Яндекс</a>
@@ -192,9 +169,7 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
     <h2><svg width="28" height="28" style="stroke:#e74c3c"><use href="#warn-icon"/></svg> Внимание!</h2>
     <p>Сайт <b id="blockedSite"></b> находится в чёрном списке и может быть вредоносным.</p>
     <p>Вы уверены, что хотите перейти?</p>
-    <div class="checkbox">
-      <label><input type="checkbox" id="confirmCheck"> Я понимаю, что сайт может быть вредоносным и беру ответственность за безопасность на себя</label>
-    </div>
+    <div class="checkbox"><label><input type="checkbox" id="confirmCheck"> Я понимаю, что сайт может быть вредоносным и беру ответственность за безопасность на себя</label></div>
     <div class="timer" id="timer"></div>
     <div class="modal-actions">
       <button class="btn-proceed" id="proceedBtn" disabled>Перейти на сайт</button>
@@ -210,44 +185,19 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
     <h3>Разрешающий список (Белый список)</h3>
     <p class="subtitle">Доступ <b class="ok">разрешён</b> независимо от категорий</p>
     <p class="subtitle" id="whitelistCount">Вы можете добавить ещё 20 записей</p>
-    <div class="form-row">
-      <input type="text" id="addWhite" placeholder="Введите домен">
-      <input type="text" placeholder="Комментарий">
-      <button id="addWhiteBtn">Добавить</button>
-    </div>
+    <div class="form-row"><input type="text" id="addWhite" placeholder="Введите домен"><input type="text" placeholder="Комментарий"><button id="addWhiteBtn">Добавить</button></div>
     <div class="site-list" id="whitelist"><div class="empty-list">Список пуст</div></div>
   </div>
   <div class="admin-section">
     <h3>Запрещающий список (Чёрный список)</h3>
     <p class="subtitle">Доступ <b>запрещён</b> независимо от категорий</p>
     <p class="subtitle" id="blacklistCount">Вы можете добавить ещё 20 записей</p>
-    <div class="form-row">
-      <input type="text" id="addBlack" placeholder="Введите домен">
-      <input type="text" placeholder="Комментарий">
-      <button id="addBlackBtn">Добавить</button>
-    </div>
+    <div class="form-row"><input type="text" id="addBlack" placeholder="Введите домен"><input type="text" placeholder="Комментарий"><button id="addBlackBtn">Добавить</button></div>
     <div class="site-list" id="blacklist"><div class="empty-list">Список пуст</div></div>
-  </div>
-  <div class="admin-section">
-    <h3>Алиасы</h3>
-    <p class="subtitle">Для локальных ресурсов провайдера укажите имя сайта и IP</p>
-    <div class="form-row">
-      <input type="text" placeholder="Введите домен">
-      <input type="text" placeholder="IP адрес">
-      <button>Добавить</button>
-    </div>
-    <div class="site-list"><div class="empty-list">Список пуст</div></div>
   </div>
   <div class="admin-section" id="familySection" style="display:none">
     <h3>Управление семьёй</h3>
-    <div class="form-row">
-      <input type="email" id="addMember" placeholder="Email участника">
-      <select class="role-select" id="memberRole" style="padding:10px;border:1px solid #ddd;border-radius:4px">
-        <option value="adult">Взрослый</option>
-        <option value="child">Ребёнок</option>
-      </select>
-      <button id="addMemberBtn">Пригласить</button>
-    </div>
+    <div class="form-row"><input type="email" id="addMember" placeholder="Email участника"><select id="memberRole" style="padding:10px;border:1px solid #ddd;border-radius:4px"><option value="adult">Взрослый</option><option value="child">Ребёнок</option></select><button id="addMemberBtn">Пригласить</button></div>
     <div class="site-list" id="members"><div class="empty-list">Список пуст</div></div>
   </div>
 </div>
@@ -255,217 +205,138 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 <div class="toast" id="toast"></div>
 
 <script>
-// ===== ДАННЫЕ =====
-const DEFAULT_BLACKLIST = [
-  'pornhub.com','xvideos.com','xnxx.com','redtube.com',
-  '1xbet.com','fonbet.ru','winline.ru',
-  'darknet.com','onion.link'
-];
+const CSE_ID = 'b4efcc0292e2448d6';
+
+const DEFAULT_BLACKLIST = ['pornhub.com','xvideos.com','xnxx.com','redtube.com','1xbet.com','fonbet.ru','winline.ru','darknet.com','onion.link'];
 
 let users = JSON.parse(localStorage.getItem('flyquiry_users') || '{}');
 let session = JSON.parse(localStorage.getItem('flyquiry_session') || 'null');
 let currentUser = null;
+let cseReady = false;
 
 const $ = s => document.querySelector(s);
 const showToast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); };
 
+// ===== ЗАГРУЗКА ВИДЖЕТА GOOGLE CSE (без ключа, без billing) =====
+function loadCSE() {
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://cse.google.com/cse.js?cx=${CSE_ID}`;
+  s.onload = () => {
+    // ждём инициализации __gcse
+    const check = setInterval(() => {
+      if (window.__gcse && window.__gcse.searchControl) {
+        clearInterval(check);
+        cseReady = true;
+        // прячем стандартный input виджета, оставляем только результаты
+        const std = document.querySelector('.gsc-input-box');
+        if (std) std.style.display = 'none';
+      }
+    }, 200);
+  };
+  document.head.appendChild(s);
+}
+loadCSE();
+
 // ===== ВХОД =====
 let loginMode = 'login';
-$('#tabLogin').onclick = () => { loginMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#regFields').style.display = 'none'; $('#authBtn').textContent = 'Войти'; };
-$('#tabReg').onclick = () => { loginMode = 'reg'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#regFields').style.display = 'block'; $('#authBtn').textContent = 'Создать'; };
+$('#tabLogin').onclick = () => { loginMode='login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#regFields').style.display='none'; $('#authBtn').textContent='Войти'; };
+$('#tabReg').onclick = () => { loginMode='reg'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#regFields').style.display='block'; $('#authBtn').textContent='Создать'; };
 $('#goReg').onclick = e => { e.preventDefault(); $('#tabReg').click(); };
 
 $('#authBtn').onclick = () => {
   const email = $('#authEmail').value.trim().toLowerCase();
   const pass = $('#authPass').value;
-  const err = $('#authErr');
-  err.textContent = '';
-  if (!email || !pass) return err.textContent = 'Заполните все поля';
-  if (loginMode === 'reg') {
-    const name = $('#regName').value.trim();
-    const plan = $('#regPlan').value;
-    if (!name) return err.textContent = 'Введите имя';
-    if (!plan) return err.textContent = 'Выберите подписку';
-    if (users[email]) return err.textContent = 'Аккаунт уже существует';
-    users[email] = { name, pass, plan, blacklist: [...DEFAULT_BLACKLIST], whitelist: [], members: [], strictMode: false };
-    localStorage.setItem('flyquiry_users', JSON.stringify(users));
-    session = email;
+  const err = $('#authErr'); err.textContent='';
+  if (!email || !pass) return err.textContent='Заполните все поля';
+  if (loginMode==='reg') {
+    const name=$('#regName').value.trim(), plan=$('#regPlan').value;
+    if (!name) return err.textContent='Введите имя';
+    if (!plan) return err.textContent='Выберите подписку';
+    if (users[email]) return err.textContent='Аккаунт уже существует';
+    users[email]={name,pass,plan,blacklist:[...DEFAULT_BLACKLIST],whitelist:[],members:[],strictMode:false};
+    localStorage.setItem('flyquiry_users',JSON.stringify(users)); session=email;
   } else {
-    if (!users[email] || users[email].pass !== pass) return err.textContent = 'Неверный email или пароль';
-    session = email;
+    if (!users[email]||users[email].pass!==pass) return err.textContent='Неверный email или пароль';
+    session=email;
   }
-  localStorage.setItem('flyquiry_session', JSON.stringify(session));
-  enterApp();
+  localStorage.setItem('flyquiry_session',JSON.stringify(session)); enterApp();
 };
 
 function enterApp() {
-  currentUser = users[session];
-  $('#auth').style.display = 'none';
-  $('#searchPage').style.display = 'block';
-  const planNames = { family: 'Семейный', school: 'Школьный/ВУЗ', personal: 'Личный' };
-  $('#userBadge').textContent = planNames[currentUser.plan];
-  if (currentUser.plan === 'family') $('#familySection').style.display = 'block';
-  renderBlacklist();
-  renderWhitelist();
-  renderMembers();
+  currentUser=users[session];
+  $('#auth').style.display='none'; $('#searchPage').style.display='block';
+  $('#userBadge').textContent={family:'Семейный',school:'Школьный/ВУЗ',personal:'Личный'}[currentUser.plan];
+  if (currentUser.plan==='family') $('#familySection').style.display='block';
+  renderBlacklist(); renderWhitelist(); renderMembers();
 }
 if (session && users[session]) enterApp();
 
-// ===== ПОИСК (DuckDuckGo + Wikipedia) =====
+// ===== ПОИСК через виджет =====
 $('#searchBtn').onclick = doSearch;
-$('#searchInput').onkeypress = e => { if (e.key === 'Enter') doSearch(); };
+$('#searchInput').onkeypress = e => { if (e.key==='Enter') doSearch(); };
 
-async function doSearch() {
+function doSearch() {
   const q = $('#searchInput').value.trim();
   if (!q) return;
-
-  $('#searchResult').innerHTML = `По запросу: «<b>${q}</b>» ищем...`;
-  $('#resultsList').innerHTML = '';
-
   const eq = encodeURIComponent(q);
-  $('#extGoogle').href = `https://www.google.com/search?q=${eq}`;
-  $('#extYandex').href = `https://yandex.ru/search/?text=${eq}`;
-  $('#extDDG').href = `https://duckduckgo.com/?q=${eq}`;
+  $('#extGoogle').href=`https://www.google.com/search?q=${eq}`;
+  $('#extYandex').href=`https://yandex.ru/search/?text=${eq}`;
+  $('#extDDG').href=`https://duckduckgo.com/?q=${eq}`;
+  $('#searchResult').innerHTML=`По запросу: «<b>${q}</b>» ищем...`;
 
-  let allResults = [];
-
-  // 1. DuckDuckGo Instant Answers
-  try {
-    const ddgUrl = `https://api.duckduckgo.com/?q=${eq}&format=json&no_redirect=1&no_html=1`;
-    const res = await fetch(ddgUrl);
-    if (res.ok) {
-      const data = await res.json();
-      if (data.AbstractText) {
-        allResults.push({
-          title: data.Heading || q,
-          url: data.AbstractURL || '#',
-          desc: data.AbstractText,
-          source: 'ddg'
-        });
-      }
-      if (data.RelatedTopics) {
-        data.RelatedTopics.slice(0, 5).forEach(t => {
-          if (t.Text && t.FirstURL) {
-            allResults.push({
-              title: t.Text.split(' - ')[0] || t.Text,
-              url: t.FirstURL,
-              desc: t.Text,
-              source: 'ddg'
-            });
-          }
-        });
-      }
-    }
-  } catch (e) {
-    console.error('DDG error:', e);
-  }
-
-  // 2. Wikipedia
-  try {
-    const wikiUrl = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${eq}&srlimit=10&origin=*&format=json`;
-    const res = await fetch(wikiUrl);
-    if (res.ok) {
-      const data = await res.json();
-      if (data.query?.search) {
-        allResults = allResults.concat(data.query.search.map(r => ({
-          title: r.title,
-          url: `https://ru.wikipedia.org/?curid=${r.pageid}`,
-          desc: r.snippet.replace(/<[^>]*>/g, '') + '...',
-          source: 'wiki'
-        })));
-      }
-    }
-  } catch (e) {
-    console.error('Wiki error:', e);
-  }
-
-  if (!allResults.length) {
-    $('#searchResult').innerHTML = `По запросу: «<b>${q}</b>» не найдено результатов.`;
-    return;
-  }
-
-  $('#searchResult').innerHTML = `Найдено: <b>${allResults.length}</b> по запросу «<b>${q}</b>»`;
-  
-  $('#resultsList').innerHTML = allResults.map(r => {
-    let host = 'unknown';
-    try { host = new URL(r.url).hostname; } catch(e) {}
-    const blocked = isSiteBlocked(host);
-    const badge = r.source === 'ddg' 
-      ? '<span class="source source-ddg">DuckDuckGo</span>' 
-      : '<span class="source source-wiki">Wikipedia</span>';
-    return `<div class="result-item ${blocked ? 'blocked' : ''} ${r.source === 'wiki' ? 'wiki' : ''}">
-      <a href="#" onclick="handleLinkClick('${host}','${r.url}');return false;">${r.title}${badge}</a>
-      <div class="url">${host}</div>
-      <div class="desc">${r.desc}</div>
-    </div>`;
-  }).join('');
+  if (!cseReady) { setTimeout(doSearch, 400); return; }
+  window.__gcse.searchControl.search({q});
+  $('#searchResult').innerHTML=`По запросу: «<b>${q}</b>» — результаты Google:`;
 }
 
-// ===== ФИЛЬТРАЦИЯ =====
-function isSiteBlocked(url) {
-  if (currentUser.strictMode && currentUser.whitelist.length) {
-    return !currentUser.whitelist.some(s => url.includes(s));
+// ===== ФИЛЬТРАЦИЯ: перехват кликов по результатам виджета =====
+$('#gcseWrap').addEventListener('click', function(e) {
+  const a = e.target.closest('a.gs-title, a.gs-webResult, .gsc-result a');
+  if (!a) return;
+  const url = a.href;
+  if (!url || url.startsWith('javascript')) return;
+  let host = 'unknown'; try { host = new URL(url).hostname; } catch(_) {}
+  if (isSiteBlocked(host)) {
+    e.preventDefault(); e.stopPropagation();
+    handleLinkClick(host, url);
   }
-  return currentUser.blacklist.some(site => url.includes(site));
+  // если не заблокирован — letting виджет открыть в новой вкладке как обычно
+});
+
+function isSiteBlocked(url) {
+  if (currentUser.strictMode && currentUser.whitelist.length) return !currentUser.whitelist.some(s=>url.includes(s));
+  return currentUser.blacklist.some(site=>url.includes(site));
 }
 
 function handleLinkClick(site, url) {
-  if (!isSiteBlocked(site)) { window.open(url, '_blank'); return; }
-  $('#blockedSite').textContent = site;
-  $('#modal').style.display = 'flex';
-  $('#confirmCheck').checked = false;
-  $('#proceedBtn').disabled = true;
-  let timeLeft = 5;
-  $('#timer').textContent = timeLeft;
-  const interval = setInterval(() => {
-    timeLeft--;
-    $('#timer').textContent = timeLeft;
-    if (timeLeft <= 0) {
-      clearInterval(interval);
-      $('#timer').textContent = '';
-      if ($('#confirmCheck').checked) $('#proceedBtn').disabled = false;
-    }
-  }, 1000);
-  $('#confirmCheck').onchange = () => {
-    if ($('#confirmCheck').checked && $('#timer').textContent === '') $('#proceedBtn').disabled = false;
-  };
-  $('#proceedBtn').onclick = () => { window.open(url, '_blank'); $('#modal').style.display = 'none'; };
-  $('#cancelBtn').onclick = () => { $('#modal').style.display = 'none'; };
+  $('#blockedSite').textContent=site; $('#modal').style.display='flex';
+  $('#confirmCheck').checked=false; $('#proceedBtn').disabled=true;
+  let t=5; $('#timer').textContent=t;
+  const iv=setInterval(()=>{ t--; $('#timer').textContent=t; if(t<=0){clearInterval(iv); $('#timer').textContent=''; if($('#confirmCheck').checked)$('#proceedBtn').disabled=false;} },1000);
+  $('#confirmCheck').onchange=()=>{ if($('#confirmCheck').checked&&$('#timer').textContent==='')$('#proceedBtn').disabled=false; };
+  $('#proceedBtn').onclick=()=>{ window.open(url,'_blank'); $('#modal').style.display='none'; };
+  $('#cancelBtn').onclick=()=>{ $('#modal').style.display='none'; };
 }
 
 // ===== ПАНЕЛЬ =====
-$('#adminBtn').onclick = () => $('#adminPanel').style.display = 'block';
-$('#closeAdmin').onclick = () => $('#adminPanel').style.display = 'none';
-$('#logoutBtn').onclick = () => { localStorage.removeItem('flyquiry_session'); location.reload(); };
+$('#adminBtn').onclick=()=>$('#adminPanel').style.display='block';
+$('#closeAdmin').onclick=()=>$('#adminPanel').style.display='none';
+$('#logoutBtn').onclick=()=>{ localStorage.removeItem('flyquiry_session'); location.reload(); };
 
-function renderBlacklist() {
-  const list = $('#blacklist');
-  if (!currentUser.blacklist.length) { list.innerHTML = '<div class="empty-list">Список пуст</div>'; }
-  else { list.innerHTML = currentUser.blacklist.map((s, i) => `<div class="site-item"><span>${s}</span><button onclick="removeBlack(${i})">Удалить</button></div>`).join(''); }
-  $('#blacklistCount').textContent = `Вы можете добавить ещё ${Math.max(0, 20 - currentUser.blacklist.length)} записей`;
-}
-function removeBlack(i) { currentUser.blacklist.splice(i,1); save(); renderBlacklist(); }
-$('#addBlackBtn').onclick = () => { const s = $('#addBlack').value.trim().toLowerCase(); if (s && !currentUser.blacklist.includes(s) && currentUser.blacklist.length < 20) { currentUser.blacklist.push(s); save(); $('#addBlack').value = ''; renderBlacklist(); } };
+function renderBlacklist(){const l=$('#blacklist');l.innerHTML=currentUser.blacklist.length?currentUser.blacklist.map((s,i)=>`<div class="site-item"><span>${s}</span><button onclick="removeBlack(${i})">Удалить</button></div>`).join(''):'<div class="empty-list">Список пуст</div>';$('#blacklistCount').textContent=`Вы можете добавить ещё ${Math.max(0,20-currentUser.blacklist.length)} записей`;}
+function removeBlack(i){currentUser.blacklist.splice(i,1);save();renderBlacklist();}
+$('#addBlackBtn').onclick=()=>{const s=$('#addBlack').value.trim().toLowerCase();if(s&&!currentUser.blacklist.includes(s)&&currentUser.blacklist.length<20){currentUser.blacklist.push(s);save();$('#addBlack').value='';renderBlacklist();}};
 
-function renderWhitelist() {
-  const list = $('#whitelist');
-  if (!currentUser.whitelist.length) { list.innerHTML = '<div class="empty-list">Список пуст</div>'; }
-  else { list.innerHTML = currentUser.whitelist.map((s, i) => `<div class="site-item"><span>${s}</span><button onclick="removeWhite(${i})">Удалить</button></div>`).join(''); }
-  $('#whitelistCount').textContent = `Вы можете добавить ещё ${Math.max(0, 20 - currentUser.whitelist.length)} записей`;
-}
-function removeWhite(i) { currentUser.whitelist.splice(i,1); save(); renderWhitelist(); }
-$('#addWhiteBtn').onclick = () => { const s = $('#addWhite').value.trim().toLowerCase(); if (s && !currentUser.whitelist.includes(s) && currentUser.whitelist.length < 20) { currentUser.whitelist.push(s); save(); $('#addWhite').value = ''; renderWhitelist(); } };
+function renderWhitelist(){const l=$('#whitelist');l.innerHTML=currentUser.whitelist.length?currentUser.whitelist.map((s,i)=>`<div class="site-item"><span>${s}</span><button onclick="removeWhite(${i})">Удалить</button></div>`).join(''):'<div class="empty-list">Список пуст</div>';$('#whitelistCount').textContent=`Вы можете добавить ещё ${Math.max(0,20-currentUser.whitelist.length)} записей`;}
+function removeWhite(i){currentUser.whitelist.splice(i,1);save();renderWhitelist();}
+$('#addWhiteBtn').onclick=()=>{const s=$('#addWhite').value.trim().toLowerCase();if(s&&!currentUser.whitelist.includes(s)&&currentUser.whitelist.length<20){currentUser.whitelist.push(s);save();$('#addWhite').value='';renderWhitelist();}};
 
-function renderMembers() {
-  const list = $('#members');
-  if (!currentUser.members || !currentUser.members.length) { list.innerHTML = '<div class="empty-list">Список пуст</div>'; return; }
-  list.innerHTML = currentUser.members.map((m, i) => `<div class="site-item"><span>${m.email} (${m.role === 'adult' ? 'Взрослый' : 'Ребёнок'})</span><button onclick="removeMember(${i})">Удалить</button></div>`).join('');
-}
-function removeMember(i) { currentUser.members.splice(i,1); save(); renderMembers(); }
-$('#addMemberBtn').onclick = () => { const email = $('#addMember').value.trim().toLowerCase(); const role = $('#memberRole').value; if (email && users[email] && currentUser.plan === 'family') { if (!currentUser.members.find(m => m.email === email)) { currentUser.members.push({ email, role }); save(); $('#addMember').value = ''; renderMembers(); showToast(`Приглашение отправлено на ${email}`); } } else { showToast('Пользователь не найден или у вас не семейный план'); } };
+function renderMembers(){const l=$('#members');l.innerHTML=(currentUser.members&&currentUser.members.length)?currentUser.members.map((m,i)=>`<div class="site-item"><span>${m.email} (${m.role==='adult'?'Взрослый':'Ребёнок'})</span><button onclick="removeMember(${i})">Удалить</button></div>`).join(''):'<div class="empty-list">Список пуст</div>';}
+function removeMember(i){currentUser.members.splice(i,1);save();renderMembers();}
+$('#addMemberBtn').onclick=()=>{const email=$('#addMember').value.trim().toLowerCase(),role=$('#memberRole').value;if(email&&users[email]&&currentUser.plan==='family'){if(!currentUser.members.find(m=>m.email===email)){currentUser.members.push({email,role});save();$('#addMember').value='';renderMembers();showToast(`Приглашение на ${email}`);}}else showToast('Пользователь не найден или не семейный план');};
 
-function save() { users[session] = currentUser; localStorage.setItem('flyquiry_users', JSON.stringify(users)); }
+function save(){users[session]=currentUser;localStorage.setItem('flyquiry_users',JSON.stringify(users));}
 </script>
-
 </body>
 </html>
