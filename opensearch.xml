@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
-  <ShortName>SkyQuiry</ShortName>
-  <Description>SkyQuiry — поиск</Description>
+  <ShortName>FlyQuiry</ShortName>
+  <Description>FlyQuiry — безопасный метапоиск с фильтрацией сайтов</Description>
   <InputEncoding>UTF-8</InputEncoding>
-  <Image width="16" height="16" type="image/svg+xml">data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='%2300AFF0'/%3E%3Cpath d='M11 11 L15 15' stroke='%2375C800' stroke-width='3'/%3E%3C/svg%3E</Image>
-  <Url type="text/html" template="https://ВАШ-ДОМЕН/skyquiry.html?q={searchTerms}"/>
+  <OutputEncoding>UTF-8</OutputEncoding>
+  <Language>ru</Language>
+  <AdultContent>false</AdultContent>
+  <Image width="16" height="16" type="image/svg+xml">data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 L2 3.5 L2 8 C2 11.5 4.5 14 8 15 C11.5 14 14 11.5 14 8 L14 3.5 Z' fill='%236ba4d4'/%3E%3Cpath d='M8 1 L14 3.5 L14 8 C14 11.5 11.5 14 8 15 L8 1 Z' fill='%232c3e50'/%3E%3C/svg%3E</Image>
+  <Url type="text/html" template="https://korodvin.github.io/flyquiry/flyquiry.html?q={searchTerms}"/>
 </OpenSearchDescription>
