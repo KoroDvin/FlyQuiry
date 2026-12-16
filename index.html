@@ -14,24 +14,31 @@
 html,body{height:100%}
 body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100%;overflow-x:hidden}
 :root{--blue:#6ba4d4;--blue-dark:#4a8ab5;--dark:#2c3e50;--gray:#7f8c8d;--light:#ecf0f1;--danger:#e74c3c;--success:#27ae60;--warn:#f39c12}
+
+/* Только масштабирование, без изменения структуры */
 @media (max-width:768px){
- .header{padding:10px 12px;flex-wrap:wrap;gap:8px}
- .header-left{flex:1 1 auto;min-width:0}.header-right{flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap;gap:6px}
- .header-title{display:none}.header-right a{font-size:12px;padding:4px 8px}
- .user-badge{font-size:11px;padding:3px 8px}.btn-small{padding:5px 10px;font-size:12px}
- .header-logo h1{font-size:22px}.header-logo svg{width:30px;height:30px}
- .search-wrapper.container{margin:15px auto;padding:0 12px}
- .search-box input{font-size:15px;padding:10px 12px}.search-box button{padding:10px 14px;font-size:14px}
- .results-list,.search-result,.external-links{padding:0 12px}
- .result-item{padding:12px 14px}.result-item a{font-size:15px}.result-item .desc{font-size:13px}
- .auth-card{width:92%;padding:15px}.auth-logo h1{font-size:28px}.auth-logo svg{width:70px;height:70px}
- #adminPanel{width:100%}.modal-box{padding:20px;width:95%}.modal-box h2{font-size:18px}
- .external-links{flex-wrap:wrap}.external-links a{flex:1 1 auto;text-align:center}
+  body{font-size:14px}
+  .header{padding:10px 12px}
+  .header-logo h1{font-size:20px}
+  .header-logo svg{width:28px;height:28px}
+  .header-title{font-size:14px}
+  .header-right a{font-size:12px}
+  .btn-small{padding:4px 10px;font-size:11px}
+  .search-wrapper.container{margin:30px auto;padding:0 12px}
+  .search-box input{font-size:14px;padding:10px 12px}
+  .search-box button{padding:10px 16px;font-size:13px}
+  .results-list,.search-result,.external-links{padding:0 12px}
+  .result-item{padding:12px 14px}
+  .result-item a{font-size:15px}
+  .result-item .desc{font-size:13px}
+  .auth-card{width:90%;padding:15px}
+  .auth-logo h1{font-size:28px}
+  .auth-logo svg{width:70px;height:70px}
+  #adminPanel{width:100%}
+  .modal-box{padding:20px}
+  .modal-box h2{font-size:18px}
 }
-@media (max-width:400px){
- .search-box{flex-direction:column}.search-box input{border-right:2px solid var(--blue);border-radius:4px 4px 0 0;border-bottom:none}
- .search-box button{border-radius:0 0 4px 4px;width:100%}
-}
+
 #auth{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#fff;position:relative;padding:20px}
 .auth-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:30px}
 .auth-logo svg{width:90px;height:90px;margin-bottom:10px}
@@ -60,7 +67,7 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
 .header-logo svg{width:36px;height:36px}
 .header-logo h1{font-size:26px;color:var(--dark);font-weight:700}.header-logo h1 span{color:var(--blue)}
 .header-title{font-size:20px;color:var(--blue);font-weight:400;margin-left:10px}
-.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.header-right{display:flex;align-items:center;gap:12px}
 .header-right a{color:var(--blue);text-decoration:none;font-size:14px}
 .user-badge{background:var(--blue);color:#fff;padding:4px 12px;border-radius:12px;font-size:12px}
 .btn-small{padding:6px 14px;border:1px solid #ddd;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;color:var(--dark)}
