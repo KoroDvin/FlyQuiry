@@ -53,22 +53,28 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 .search-result { max-width: 760px; margin: 0 auto; padding: 0 20px; font-size: 16px; color: var(--dark); }
 .search-result b { font-weight: 700; }
 
-/* Контейнер виджета Google + стилизация под SkyDNS */
 #gcseWrap { max-width: 760px; margin: 20px auto; padding: 0 20px; }
-#gcseWrap .gsc-results { border: none; box-shadow: none; }
-#gcseWrap .gsc-result { background: #fff; padding: 16px 20px; margin: 10px 0; border-radius: 4px; border-left: 4px solid var(--blue); border: none; }
-#gcseWrap .gsc-result:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+#gcseWrap .gsc-result { background: #fff; padding: 16px 20px; margin: 10px 0; border-left: 4px solid var(--blue); border-radius: 4px; }
 #gcseWrap .gs-title a { color: var(--blue-dark) !important; font-size: 17px !important; font-weight: 600; text-decoration: none; }
 #gcseWrap .gs-title a:hover { text-decoration: underline; }
 #gcseWrap .gs-visibleUrl { color: var(--success) !important; font-size: 12px !important; }
 #gcseWrap .gs-snippet { color: #555 !important; font-size: 14px !important; line-height: 1.5 !important; }
 #gcseWrap .gsc-table-result { font-size: 14px !important; }
-#gcseWrap .gsc-cursor-box { margin: 20px 0 !important; }
-#gcseWrap .gsc-cursor-page { color: var(--blue) !important; }
-#gcseWrap .gsc-resultsHeader, #gcseWrap .gsc-tabsArea, #gcseWrap .gsc-refinementHeader { display: none !important; }
 #gcseWrap .gsc-above-wrapper-area { border: none; }
 #gcseWrap .gsc-result-info { color: var(--gray); font-size: 13px; }
-#gcseWrap .gsc-selected-option-container { display: none; }
+
+.results-list { max-width: 760px; margin: 20px auto; padding: 0 20px; }
+.result-item { background: #fff; padding: 16px 20px; margin: 10px 0; border-radius: 4px; border-left: 4px solid var(--blue); }
+.result-item.blocked { border-left-color: var(--danger); background: #fff5f5; }
+.result-item.wiki { border-left-color: var(--success); }
+.result-item a { color: var(--blue-dark); font-size: 17px; text-decoration: none; font-weight: 600; }
+.result-item a:hover { text-decoration: underline; }
+.result-item .url { color: var(--success); font-size: 12px; margin-top: 4px; }
+.result-item .desc { color: #555; font-size: 14px; margin-top: 6px; line-height: 1.5; }
+.result-item .source { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+.source-ddg { background: #fff3cd; color: #856404; }
+.source-ddg-html { background: #e3f2fd; color: #1565c0; }
+.source-wiki { background: #e8f5e9; color: #388e3c; }
 
 .external-links { max-width: 760px; margin: 30px auto; padding: 0 20px; display: flex; gap: 10px; justify-content: center; }
 .external-links a { padding: 8px 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; color: var(--blue-dark); text-decoration: none; font-size: 13px; }
@@ -157,6 +163,7 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
   </div>
   <div class="search-result" id="searchResult"></div>
   <div id="gcseWrap"><div class="gcse-search"></div></div>
+  <div class="results-list" id="resultsList"></div>
   <div class="external-links">
     <a href="#" id="extGoogle" target="_blank">Google</a>
     <a href="#" id="extYandex" target="_blank">Яндекс</a>
@@ -206,7 +213,6 @@ body { background: #f5f7fa; color: #333; min-height: 100vh; }
 
 <script>
 const CSE_ID = 'b4efcc0292e2448d6';
-
 const DEFAULT_BLACKLIST = ['pornhub.com','xvideos.com','xnxx.com','redtube.com','1xbet.com','fonbet.ru','winline.ru','darknet.com','onion.link'];
 
 let users = JSON.parse(localStorage.getItem('flyquiry_users') || '{}');
@@ -217,20 +223,16 @@ let cseReady = false;
 const $ = s => document.querySelector(s);
 const showToast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); };
 
-// ===== ЗАГРУЗКА ВИДЖЕТА GOOGLE CSE (без ключа, без billing) =====
+// ===== ЗАГРУЗКА GOOGLE CSE =====
 function loadCSE() {
   const s = document.createElement('script');
   s.async = true;
   s.src = `https://cse.google.com/cse.js?cx=${CSE_ID}`;
   s.onload = () => {
-    // ждём инициализации __gcse
     const check = setInterval(() => {
       if (window.__gcse && window.__gcse.searchControl) {
         clearInterval(check);
         cseReady = true;
-        // прячем стандартный input виджета, оставляем только результаты
-        const std = document.querySelector('.gsc-input-box');
-        if (std) std.style.display = 'none';
       }
     }, 200);
   };
@@ -272,11 +274,11 @@ function enterApp() {
 }
 if (session && users[session]) enterApp();
 
-// ===== ПОИСК через виджет =====
+// ===== ПОИСК: 4 источника =====
 $('#searchBtn').onclick = doSearch;
 $('#searchInput').onkeypress = e => { if (e.key==='Enter') doSearch(); };
 
-function doSearch() {
+async function doSearch() {
   const q = $('#searchInput').value.trim();
   if (!q) return;
   const eq = encodeURIComponent(q);
@@ -284,32 +286,127 @@ function doSearch() {
   $('#extYandex').href=`https://yandex.ru/search/?text=${eq}`;
   $('#extDDG').href=`https://duckduckgo.com/?q=${eq}`;
   $('#searchResult').innerHTML=`По запросу: «<b>${q}</b>» ищем...`;
+  $('#resultsList').innerHTML='';
 
-  if (!cseReady) { setTimeout(doSearch, 400); return; }
-  window.__gcse.searchControl.search({q});
-  $('#searchResult').innerHTML=`По запросу: «<b>${q}</b>» — результаты Google:`;
+  let all = [];
+
+  // 1. Google CSE виджет
+  if (cseReady) {
+    window.__gcse.searchControl.search({q});
+  } else {
+    setTimeout(() => { if (cseReady) window.__gcse.searchControl.search({q}); }, 1000);
+  }
+
+  // 2. DuckDuckGo Instant Answers (JSONP)
+  try {
+    await new Promise((resolve) => {
+      window.ddgCallback = (data) => {
+        if (data.AbstractText) {
+          all.push({ title: data.Heading || q, url: data.AbstractURL || '#', desc: data.AbstractText, source: 'ddg' });
+        }
+        if (data.RelatedTopics) {
+          data.RelatedTopics.slice(0, 5).forEach(t => {
+            if (t.Text && t.FirstURL) {
+              all.push({ title: t.Text.split(' - ')[0] || t.Text, url: t.FirstURL, desc: t.Text, source: 'ddg' });
+            }
+          });
+        }
+        resolve();
+      };
+      const script = document.createElement('script');
+      script.src = `https://api.duckduckgo.com/?q=${eq}&format=json&no_redirect=1&no_html=1&callback=ddgCallback`;
+      script.onerror = resolve;
+      document.head.appendChild(script);
+      setTimeout(() => { document.head.removeChild(script); resolve(); }, 5000);
+    });
+  } catch(e) { console.error('DDG JSONP:', e); }
+
+  // 3. Wikipedia
+  try {
+    const res = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${eq}&srlimit=8&origin=*&format=json`);
+    const data = await res.json();
+    if (data.query?.search) {
+      all = all.concat(data.query.search.map(r => ({
+        title: r.title,
+        url: `https://ru.wikipedia.org/?curid=${r.pageid}`,
+        desc: r.snippet.replace(/<[^>]*>/g, '') + '...',
+        source: 'wiki'
+      })));
+    }
+  } catch(e) { console.error('Wiki:', e); }
+
+  // 4. DuckDuckGo HTML через CORS-прокси (с фолбэком)
+  try {
+    const ddgHtml = await searchDDGViaProxy(q);
+    if (ddgHtml) all = all.concat(ddgHtml);
+  } catch(e) { console.error('DDG HTML proxy:', e); }
+
+  if (!all.length) {
+    $('#searchResult').innerHTML = `По запросу: «<b>${q}</b>» — смотрите результаты Google выше.`;
+    return;
+  }
+
+  $('#searchResult').innerHTML = `Найдено: <b>${all.length}</b> дополнительных результатов по запросу «<b>${q}</b>»:`;
+  $('#resultsList').innerHTML = all.map(r => {
+    let host='unknown'; try{ host=new URL(r.url).hostname; }catch(e){}
+    const blocked = isSiteBlocked(host);
+    const badge = r.source==='ddg' ? '<span class="source source-ddg">DDG Instant</span>' :
+                  r.source==='ddg-html' ? '<span class="source source-ddg-html">DuckDuckGo</span>' :
+                  '<span class="source source-wiki">Wikipedia</span>';
+    return `<div class="result-item ${blocked?'blocked':''} ${r.source==='wiki'?'wiki':''}">
+      <a href="#" onclick="handleLinkClick('${host}','${r.url}');return false;">${r.title}${badge}</a>
+      <div class="url">${host}</div><div class="desc">${r.desc}</div></div>`;
+  }).join('');
 }
 
-// ===== ФИЛЬТРАЦИЯ: перехват кликов по результатам виджета =====
-$('#gcseWrap').addEventListener('click', function(e) {
-  const a = e.target.closest('a.gs-title, a.gs-webResult, .gsc-result a');
-  if (!a) return;
-  const url = a.href;
-  if (!url || url.startsWith('javascript')) return;
-  let host = 'unknown'; try { host = new URL(url).hostname; } catch(_) {}
-  if (isSiteBlocked(host)) {
-    e.preventDefault(); e.stopPropagation();
-    handleLinkClick(host, url);
-  }
-  // если не заблокирован — letting виджет открыть в новой вкладке как обычно
-});
+// ===== Парсинг DuckDuckGo HTML через прокси с фолбэком =====
+const PROXIES = [
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  url => `https://thingproxy.freeboard.io/fetch/${url}`
+];
 
+async function searchDDGViaProxy(q) {
+  const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`;
+  for (const proxyFn of PROXIES) {
+    try {
+      const res = await fetch(proxyFn(ddgUrl), { headers: { 'Accept': 'text/html' } });
+      if (!res.ok) continue;
+      const html = await res.text();
+      if (!html.includes('result__a')) continue; // нет результатов — следующий прокси
+      return parseDDGHtml(html);
+    } catch(e) { continue; }
+  }
+  return null;
+}
+
+function parseDDGHtml(html) {
+  const results = [];
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const items = doc.querySelectorAll('.result');
+  items.forEach(item => {
+    const a = item.querySelector('.result__a');
+    const snippet = item.querySelector('.result__snippet');
+    if (a && a.href) {
+      results.push({
+        title: a.textContent.trim(),
+        url: a.href,
+        desc: snippet ? snippet.textContent.trim() : '',
+        source: 'ddg-html'
+      });
+    }
+  });
+  return results.slice(0, 8);
+}
+
+// ===== ФИЛЬТРАЦИЯ =====
 function isSiteBlocked(url) {
   if (currentUser.strictMode && currentUser.whitelist.length) return !currentUser.whitelist.some(s=>url.includes(s));
   return currentUser.blacklist.some(site=>url.includes(site));
 }
 
 function handleLinkClick(site, url) {
+  if (!isSiteBlocked(site)) { window.open(url, '_blank'); return; }
   $('#blockedSite').textContent=site; $('#modal').style.display='flex';
   $('#confirmCheck').checked=false; $('#proceedBtn').disabled=true;
   let t=5; $('#timer').textContent=t;
