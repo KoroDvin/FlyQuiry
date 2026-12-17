@@ -9,18 +9,63 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100%;overflow-x:hidden;transition:background .3s,color .3s}
 :root{--blue:#6ba4d4;--blue-dark:#4a8ab5;--dark:#2c3e50;--gray:#7f8c8d;--light:#ecf0f1;--danger:#e74c3c;--success:#27ae60;--warn:#f39c12;--xmas-red:#c0392b;--xmas-green:#27ae60;--xmas-gold:#f1c40f}
-
 .icon{width:18px;height:18px;vertical-align:middle;flex-shrink:0}
 .icon-sm{width:16px;height:16px}
 .icon-lg{width:22px;height:22px}
-.icon-xl{width:32px;height:32px}
 
-/* ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ ===== */
+/* ТЁМНАЯ ТЕМА */
+body.dark{background:#1a1d23;color:#e0e0e0}
+body.dark .header{background:#22262e;border-bottom-color:#333}
+body.dark .header-logo h1{color:#fff}
+body.dark .header-title{color:#8ab4d4}
+body.dark .search-box input{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .search-box button{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .result-item{background:#22262e;border-left-color:#4a8ab5}
+body.dark .result-item a{color:#8ab4d4}
+body.dark .result-item .desc{color:#b0b0b0}
+body.dark .result-item .url{color:#6ab04c}
+body.dark .info-card{background:#22262e;border-color:#333}
+body.dark .info-val{color:#e0e0e0}
+body.dark .info-lbl{color:#888}
+body.dark .news-list{background:#22262e;border-color:#333}
+body.dark .news-item{border-bottom-color:#333}
+body.dark .news-item:hover{background:#2a2e37}
+body.dark .news-title a{color:#e0e0e0}
+body.dark .news-title a:hover{color:#8ab4d4}
+body.dark .news-date,.news-source{color:#888}
+body.dark .greeting{background:#2a2e37;color:#e0e0e0;border-left-color:#4a8ab5}
+body.dark .modal-box{background:#22262e;color:#e0e0e0}
+body.dark .modal-box h2,body.dark .modal-box h3{color:#e0e0e0}
+body.dark .modal-box p,body.dark .modal-box li{color:#c0c0c0}
+body.dark #adminPanel{background:#22262e;color:#e0e0e0}
+body.dark .admin-section{border-bottom-color:#333}
+body.dark .form-row input{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .btn-small{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .site-item{background:#2a2e37}
+body.dark .footer{background:#22262e;border-top-color:#333;color:#888}
+body.dark .widget-modal .current,.widget-modal input,.widget-modal select{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .dns-tabs label{border-color:#444;color:#aaa}
+body.dark .dns-tabs label.active{background:#2a3e4e;color:#8ab4d4;border-color:#4a8ab5}
+body.dark .dns-info{background:#2a2e37;color:#c0c0c0}
+body.dark .dns-info code{background:#1a1d23}
+body.dark .toast{background:#4a8ab5}
+body.dark .auth-card{background:#22262e;color:#e0e0e0}
+body.dark .auth-card input{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .auth-card select{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .auth-footer{background:#22262e;color:#888}
+body.dark .blocked-notice{background:#2a1a1a;border-color:var(--danger)}
+body.dark .demo-notice{background:#2a2520;border-color:var(--warn);color:#e0c080}
+body.dark .demo-banner{background:#2a2520;border-color:var(--warn);color:#e0c080}
+body.dark .field input{background:#2a2e37;color:#e0e0e0;border-color:#444}
+body.dark .news-empty{color:#888}
+
+/* НОВОГОДНЕЕ ОФОРМЛЕНИЕ */
 body.xmas{background:linear-gradient(180deg,#e8f4f8 0%,#f5f7fa 40%)}
 body.xmas .header{background:linear-gradient(90deg,#1a4d2e,#2d6a4f,#1a4d2e);border-bottom:3px solid var(--xmas-gold)}
 body.xmas .header-logo h1{color:#fff}
@@ -33,81 +78,95 @@ body.xmas .btn-small{border-color:var(--xmas-green);color:var(--xmas-green)}
 body.xmas .result-item{border-left-color:var(--xmas-green)}
 body.xmas .user-badge{background:var(--xmas-green)}
 body.xmas .greeting{background:#fff3cd;border-left-color:var(--xmas-gold)}
+body.dark.xmas{background:linear-gradient(180deg,#0f1a14 0%,#1a1d23 40%)}
 
-/* Гирлянда */
 .garland{position:absolute;top:0;left:0;right:0;height:8px;display:none;overflow:hidden;z-index:60}
 body.xmas .garland{display:block}
 .garland::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--xmas-red) 0 20px,var(--xmas-gold) 20px 40px,var(--xmas-green) 40px 60px,var(--xmas-red) 60px 80px);animation:garlandMove 3s linear infinite}
 @keyframes garlandMove{from{transform:translateX(0)}to{transform:translateX(-80px)}}
 
-/* Снег */
 .snow-container{position:fixed;inset:0;pointer-events:none;z-index:1;display:none;overflow:hidden}
 body.xmas .snow-container{display:block}
-.snowflake{position:absolute;top:-20px;color:#fff;font-size:14px;opacity:0.8;animation:snowFall linear infinite;user-select:none}
+.snowflake{position:absolute;top:-20px;font-size:14px;opacity:0.8;animation:snowFall linear infinite;user-select:none;color:#7ec8e3}
+body.dark .snowflake{color:#fff}
 @keyframes snowFall{0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) translateX(50px) rotate(360deg);opacity:0.3}}
 
-/* Колпачок на щите */
 .shield-wrap{position:relative;display:inline-block}
 .shield-wrap .hat{position:absolute;top:-14px;right:-10px;width:22px;height:22px;transform:rotate(15deg);display:none}
 body.xmas .shield-wrap .hat{display:block}
 
-/* ===== МОБИЛЬНЫЙ ЛОГОТИП ===== */
 .mobile-logo{display:none;align-items:center;gap:10px;justify-content:center;margin:18px 0 6px}
 .mobile-logo svg{width:34px;height:34px}
 .mobile-logo h1{font-size:24px;color:var(--dark);font-weight:700}
 .mobile-logo h1 span{color:var(--blue)}
+body.dark .mobile-logo h1{color:#e0e0e0}
 body.xmas .mobile-logo h1{color:var(--xmas-green)}
 body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
 
-/* ===== ПРИВЕТСТВИЕ ===== */
 .greeting{max-width:760px;margin:10px auto 0;padding:12px 16px;background:#eaf3fb;border-left:3px solid var(--blue);border-radius:4px;font-size:14px;color:var(--dark);display:block;cursor:pointer;line-height:1.5}
-.greeting .g-icon{display:inline-block;vertical-align:middle;margin-right:6px}
+body.dark .greeting{background:#2a2e37;color:#e0e0e0}
 
-/* ===== ИНФО-БАР ===== */
 .info-bar{max-width:760px;margin:10px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap}
 .info-card{flex:1;min-width:140px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s}
+body.dark .info-card{background:#22262e;border-color:#333}
 .info-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(107,164,212,.2)}
 .info-card .icon{width:22px;height:22px;color:var(--blue);flex-shrink:0}
 .info-val{font-size:16px;font-weight:700;color:var(--dark)}
+body.dark .info-val{color:#e0e0e0}
 .info-lbl{font-size:12px;color:var(--gray)}
 
-/* ===== НОВОСТИ СПИСКОМ ===== */
 .news-section{max-width:760px;margin:16px auto;padding:0 20px}
 .news-section h3{font-size:14px;color:var(--gray);margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .news-list{background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden}
+body.dark .news-list{background:#22262e;border-color:#333}
 .news-item{display:grid;grid-template-columns:90px 1fr 120px;gap:12px;padding:10px 14px;border-bottom:1px solid #f0f0f0;font-size:13px;align-items:center}
+body.dark .news-item{border-bottom-color:#333}
 .news-item:last-child{border-bottom:none}
 .news-item:hover{background:#f8f9fa}
+body.dark .news-item:hover{background:#2a2e37}
 .news-date{color:var(--gray);font-size:12px;white-space:nowrap}
 .news-title{color:var(--dark);font-weight:500;line-height:1.4}
+body.dark .news-title{color:#e0e0e0}
 .news-title a{color:inherit;text-decoration:none}
 .news-title a:hover{color:var(--blue);text-decoration:underline}
 .news-source{color:var(--blue-dark);font-size:12px;text-align:right;white-space:nowrap}
 .news-more{text-align:center;padding:12px;border-top:1px solid #e0e0e0}
+body.dark .news-more{border-top-color:#333}
 .news-more a{color:var(--blue);text-decoration:none;font-size:13px;font-weight:600}
 .news-more a:hover{text-decoration:underline}
 .news-empty{padding:20px;text-align:center;color:var(--gray);font-size:13px}
 
-/* ===== МОДАЛКИ НАСТРОЕК ===== */
 .widget-modal .modal-box{max-width:420px;padding:24px}
 .widget-modal h2{font-size:18px;margin-bottom:16px}
 .widget-modal .field{margin:14px 0}
 .widget-modal label{display:block;font-size:13px;color:var(--gray);margin-bottom:6px}
 .widget-modal input,.widget-modal select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:4px;font-size:14px;outline:none;background:var(--light)}
+body.dark .widget-modal input,body.dark .widget-modal select{background:#2a2e37;color:#e0e0e0;border-color:#444}
 .widget-modal input:focus,.widget-modal select:focus{border-color:var(--blue);background:#fff}
 .widget-modal .hint{font-size:12px;color:var(--gray);margin-top:4px}
 .widget-modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 .widget-modal .actions button{padding:8px 18px;border:none;border-radius:4px;cursor:pointer;font-size:14px}
 .widget-modal .btn-save{background:var(--blue);color:#fff}
 .widget-modal .btn-cancel{background:var(--light);color:var(--dark)}
+body.dark .widget-modal .btn-cancel{background:#2a2e37;color:#e0e0e0}
 .widget-modal .current{background:#eaf3fb;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:12px}
+body.dark .widget-modal .current{background:#2a2e37;color:#e0e0e0}
 
-/* ===== НОВОГОДНЕЕ ПОЗДРАВЛЕНИЕ ===== */
 .xmas-greet-modal .modal-box{max-width:500px;text-align:center;padding:40px 30px;background:linear-gradient(135deg,#fff 0%,#fff3cd 100%);border:3px solid var(--xmas-gold)}
+body.dark .xmas-greet-modal .modal-box{background:linear-gradient(135deg,#22262e 0%,#2a2520 100%)}
 .xmas-greet-modal h2{justify-content:center;color:var(--xmas-red);font-size:24px}
 .xmas-greet-modal .greet-text{font-size:16px;line-height:1.7;color:var(--dark);margin:20px 0}
+body.dark .xmas-greet-modal .greet-text{color:#e0e0e0}
 .xmas-greet-modal .btn-xmas{background:var(--xmas-red);color:#fff;padding:12px 24px;border:none;border-radius:6px;font-size:15px;cursor:pointer;margin-top:10px}
 .xmas-greet-modal .btn-xmas:hover{background:#a93226}
+
+.field{margin:14px 0}
+.field label{display:block;font-size:13px;color:var(--gray);margin-bottom:6px}
+.field input[type="text"],.field input[type="password"]{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:4px;font-size:14px;outline:none;background:var(--light)}
+body.dark .field input{background:#2a2e37;color:#e0e0e0;border-color:#444}
+.field input:focus{border-color:var(--blue);background:#fff}
+.field input[disabled]{opacity:0.5;cursor:not-allowed}
+.field input[type="checkbox"]{width:18px;height:18px;cursor:pointer;margin-top:3px}
 
 @media (max-width:768px){
   body{font-size:14px}
@@ -120,6 +179,7 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
   .btn-small{padding:8px;font-size:0;gap:0}
   .btn-small .icon{margin:0}
   .user-badge{font-size:13px;padding:4px 10px;gap:0;background:transparent;color:var(--blue-dark);font-weight:600}
+  body.dark .user-badge{color:#8ab4d4}
   .user-badge .icon{display:none}
   .search-wrapper.container{margin:10px auto;padding:0 12px}
   .search-box input{font-size:14px;padding:10px 12px}
@@ -146,23 +206,30 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
 }
 
 #auth{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#fff;position:relative;padding:20px}
+body.dark #auth{background:#1a1d23}
 .auth-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:30px}
 .auth-logo svg{width:90px;height:90px;margin-bottom:10px}
 .auth-logo h1{font-size:36px;color:var(--dark);font-weight:700}.auth-logo h1 span{color:var(--blue)}
+body.dark .auth-logo h1{color:#e0e0e0}
 .auth-card{background:#fff;width:380px;max-width:100%;padding:20px}
+body.dark .auth-card{background:#22262e}
 .auth-card .input-wrap{position:relative;margin:12px 0}
 .auth-card .input-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--gray)}
 .auth-card input{width:100%;padding:14px 14px 14px 44px;border:1px solid #ddd;border-radius:4px;font-size:15px;background:var(--light);outline:none}
+body.dark .auth-card input{background:#2a2e37;color:#e0e0e0;border-color:#444}
 .auth-card input:focus{border-color:var(--blue);background:#fff}
 .auth-card select{width:100%;padding:14px;border:1px solid #ddd;border-radius:4px;font-size:15px;background:var(--light);margin:12px 0;outline:none}
+body.dark .auth-card select{background:#2a2e37;color:#e0e0e0;border-color:#444}
 .forgot{text-align:center;margin:16px 0 24px}.forgot a{color:var(--blue);text-decoration:none;font-size:14px}
 .btn-login{display:block;margin:0 auto;padding:12px 40px;background:var(--blue);color:#fff;border:none;border-radius:4px;font-size:16px;cursor:pointer}
 .btn-login:hover{background:var(--blue-dark)}
 .btn-google{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;padding:11px 30px;background:#fff;color:var(--dark);border:1px solid #ddd;border-radius:4px;font-size:15px;cursor:pointer;max-width:280px}
+body.dark .btn-google{background:#2a2e37;color:#e0e0e0;border-color:#444}
 .btn-google:hover{background:var(--light)}
 .btn-demo{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;padding:10px 30px;background:transparent;color:var(--blue);border:1px solid var(--blue);border-radius:4px;font-size:14px;cursor:pointer}
 .btn-demo:hover{background:var(--light)}
 .auth-footer{position:absolute;bottom:0;left:0;right:0;background:var(--light);padding:16px;text-align:center;font-size:14px;color:var(--gray)}
+body.dark .auth-footer{background:#22262e}
 .auth-footer a{color:var(--blue);text-decoration:none}
 .auth-tabs{display:flex;justify-content:center;gap:20px;margin-bottom:20px}
 .auth-tabs button{background:none;border:none;color:var(--gray);font-size:15px;cursor:pointer;padding:6px 12px;border-bottom:2px solid transparent}
@@ -187,15 +254,19 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
 .search-box button{padding:12px 24px;background:var(--light);border:2px solid var(--blue);border-radius:0 4px 4px 0;cursor:pointer;font-size:15px;color:var(--dark);white-space:nowrap;display:flex;align-items:center;gap:6px}
 .search-box button:hover{background:#dfe6e9}
 .search-result{max-width:760px;margin:0 auto;padding:0 20px;font-size:16px;color:var(--dark)}
+body.dark .search-result{color:#e0e0e0}
 .search-result b{font-weight:700}
 .results-list{max-width:760px;margin:20px auto;padding:0 20px}
 .result-item{background:#fff;padding:16px 20px;margin:10px 0;border-radius:4px;border-left:4px solid var(--blue)}
+body.dark .result-item{background:#22262e}
 .result-item.blocked{border-left-color:var(--danger);background:#fff5f5;opacity:.7}
+body.dark .result-item.blocked{background:#2a1a1a}
 .result-item.wiki{border-left-color:var(--success)}
 .result-item a{color:var(--blue-dark);font-size:17px;text-decoration:none;font-weight:600;word-break:break-word}
 .result-item a:hover{text-decoration:underline}
 .result-item .url{color:var(--success);font-size:12px;margin-top:4px;word-break:break-all}
 .result-item .desc{color:#555;font-size:14px;margin-top:6px;line-height:1.5}
+body.dark .result-item .desc{color:#b0b0b0}
 .result-item .source{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-left:8px;vertical-align:middle}
 .source-yandex{background:#fde2e2;color:#c0392b}
 .source-wiki{background:#e8f5e9;color:#388e3c}
@@ -208,6 +279,7 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
 .modal-box{background:#fff;padding:32px;border-radius:6px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto}
 .modal-box h2{color:var(--dark);margin-bottom:16px;font-size:22px;display:flex;align-items:center;gap:10px}
 .modal-box h3{color:var(--blue-dark);margin:16px 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+body.dark .modal-box h3{color:#8ab4d4}
 .modal-box p{margin:8px 0;line-height:1.6;font-size:14px}
 .modal-box ul{margin:8px 0 16px 20px;font-size:14px;line-height:1.6}
 .modal-box li{margin:4px 0}
@@ -215,12 +287,16 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 .modal-actions button{padding:10px 20px;border:none;border-radius:4px;cursor:pointer;font-size:14px}
 .btn-primary{background:var(--blue);color:#fff}.btn-secondary{background:var(--light);color:var(--dark)}
+body.dark .btn-secondary{background:#2a2e37;color:#e0e0e0}
 #adminPanel{display:none;position:fixed;top:0;right:0;width:520px;max-width:100%;height:100vh;background:#fff;box-shadow:-2px 0 12px rgba(0,0,0,.1);z-index:100;overflow-y:auto;padding:30px}
 #adminPanel.show{display:block}
 #adminPanel h2{font-size:22px;color:var(--dark);margin-bottom:24px}
+body.dark #adminPanel h2{color:#e0e0e0}
 #adminPanel .close-btn{position:absolute;top:20px;right:20px;background:none;border:none;font-size:24px;cursor:pointer;color:var(--gray)}
 .admin-section{margin:24px 0;padding-bottom:20px;border-bottom:1px solid #eee}
+body.dark .admin-section{border-bottom-color:#333}
 .admin-section h3{font-size:16px;color:var(--dark);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+body.dark .admin-section h3{color:#e0e0e0}
 .admin-section .subtitle{font-size:13px;color:var(--gray);margin-bottom:12px}
 .admin-section .subtitle b{color:var(--danger)}.admin-section .subtitle b.ok{color:var(--success)}
 .form-row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
@@ -229,24 +305,34 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
 .form-row button{padding:10px 18px;background:var(--blue);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .site-list{max-height:180px;overflow-y:auto;margin-top:10px}
 .site-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--light);border-radius:4px;margin:4px 0;font-size:13px}
+body.dark .site-item{background:#2a2e37}
 .site-item button{background:var(--danger);color:#fff;border:none;padding:4px 10px;border-radius:3px;cursor:pointer;font-size:12px}
 .empty-list{color:var(--gray);font-size:13px;padding:8px 0}
 .sync-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .sync-row button{padding:8px 14px;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:4px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px}
+body.dark .sync-row button{background:#2a2e37}
 .sync-row button:hover{background:var(--light)}
+body.dark .sync-row button:hover{background:#3a3e47}
 .demo-banner{background:#fff8e1;border:1px solid var(--warn);color:#7a5a00;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:13px;display:flex;align-items:center;gap:8px}
+body.dark .demo-banner{background:#2a2520;border-color:var(--warn);color:#e0c080}
 .dns-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
 .dns-tabs label{flex:1;min-width:90px;border:2px solid #ddd;border-radius:6px;padding:10px;text-align:center;cursor:pointer;font-size:13px;color:var(--gray);transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px}
 .dns-tabs input{display:none}
 .dns-tabs label.active{border-color:var(--blue);background:#eaf3fb;color:var(--blue-dark)}
+body.dark .dns-tabs label.active{background:#2a3e4e;color:#8ab4d4}
 .dns-info{background:var(--light);border-radius:6px;padding:12px;font-size:12px;color:var(--dark);margin:10px 0;line-height:1.6}
+body.dark .dns-info{background:#2a2e37;color:#c0c0c0}
 .dns-info b{color:var(--blue-dark)}
+body.dark .dns-info b{color:#8ab4d4}
 .dns-info .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap}
 .dns-info code{background:#fff;padding:2px 6px;border-radius:3px;font-family:monospace;font-size:12px;word-break:break-all}
+body.dark .dns-info code{background:#1a1d23}
 .dns-info button{padding:4px 10px;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:3px;cursor:pointer;font-size:11px}
+body.dark .dns-info button{background:#2a2e37}
 .dns-info button:hover{background:var(--blue);color:#fff}
 .pwd-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pwd-row input{flex:1;min-width:140px;padding:10px;border:1px solid #ddd;border-radius:4px;font-size:14px;outline:none}
+body.dark .pwd-row input{background:#2a2e37;color:#e0e0e0;border-color:#444}
 .pwd-row button{padding:10px 18px;background:var(--blue);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:14px}
 .footer{margin-top:40px;padding:20px;text-align:center;background:#fff;border-top:1px solid #e0e0e0;color:var(--gray);font-size:13px}
 .footer a{color:var(--blue);text-decoration:none}
@@ -277,14 +363,14 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
  <symbol id="clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
  <symbol id="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
  <symbol id="news-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></symbol>
- <!-- Иконки погоды -->
+ <symbol id="sun-icon" viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="moon-icon" viewBox="0 0 24 24" fill="none" stroke="#8ab4d4" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
  <symbol id="w-sun" viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
  <symbol id="w-cloud" viewBox="0 0 24 24" fill="none" stroke="#7f8c8d" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
  <symbol id="w-rain" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><line x1="8" y1="22" x2="8" y2="24"/><line x1="12" y1="22" x2="12" y2="24"/><line x1="16" y1="22" x2="16" y2="24"/></symbol>
  <symbol id="w-snow" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><circle cx="8" cy="23" r="1" fill="#3498db"/><circle cx="12" cy="23" r="1" fill="#3498db"/><circle cx="16" cy="23" r="1" fill="#3498db"/></symbol>
  <symbol id="w-storm" viewBox="0 0 24 24" fill="none" stroke="#8e44ad" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="13 20 11 24 14 24 12 28"/></symbol>
  <symbol id="w-fog" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><line x1="4" y1="22" x2="20" y2="22"/><line x1="6" y1="24" x2="18" y2="24"/></symbol>
- <!-- Новогодний колпачок -->
  <symbol id="xmas-hat" viewBox="0 0 32 32"><path d="M16 2 L4 22 L28 22 Z" fill="#c0392b"/><circle cx="16" cy="2" r="3" fill="#fff"/><path d="M4 22 Q16 26 28 22" fill="#fff" stroke="#c0392b" stroke-width="1"/></symbol>
 </svg>
 
@@ -298,7 +384,7 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
   </div>
   <div class="input-wrap"><svg><use href="#user-icon"/></svg><input type="email" id="authEmail" placeholder="Электронная почта"></div>
   <div class="input-wrap"><svg><use href="#lock-icon"/></svg><input type="password" id="authPass" placeholder="Пароль"></div>
-  <div class="forgot"><a href="#">Забыли пароль?</a></div>
+  <div class="forgot"><a href="#" id="goReset">Забыли пароль?</a></div>
   <button class="btn-login" id="authBtn">Войти</button>
   <button class="btn-google" id="googleBtn">
    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
@@ -318,6 +404,7 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
    <span class="header-title">Безопасный поиск</span>
   </div>
   <div class="header-right">
+   <button class="btn-small" id="themeBtn" title="Сменить тему"><svg class="icon" id="themeIcon"><use href="#moon-icon"/></svg><span>Тема</span></button>
    <a href="#" id="helpBtn" title="Инструкция"><svg class="icon"><use href="#help-icon"/></svg><span>Инструкция</span></a>
    <span class="user-badge" id="userBadge"><span>Личный</span></span>
    <button class="btn-small" id="adminBtn" title="Настройки"><svg class="icon"><use href="#settings-icon"/></svg><span>Настройки</span></button>
@@ -335,7 +422,7 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
   <div class="info-card" id="clockCard" onclick="openClockModal()"><svg class="icon"><use href="#clock-icon"/></svg><div><div class="info-val" id="clockTime">--:--</div><div class="info-lbl" id="clockDate">—</div></div></div>
   <div class="info-card" id="weatherCard" onclick="openWeatherModal()"><svg class="icon" id="weatherIcon"><use href="#w-cloud"/></svg><div><div class="info-val" id="weatherVal">—</div><div class="info-lbl" id="weatherLbl">погода</div></div></div>
  </div>
- <div class="news-section">
+ <div class="news-section" id="newsSection">
   <h3><svg class="icon"><use href="#news-icon"/></svg> Новости за последние 24 часа</h3>
   <div class="news-list" id="newsList"><div class="news-empty">Загрузка новостей...</div></div>
  </div>
@@ -344,11 +431,10 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
  <footer class="footer">FlyQuiry — безопасный метапоиск. Источники: <a href="#">Яндекс</a>, <a href="#">Wikipedia</a>.</footer>
 </div>
 
-<!-- Модалка погоды -->
 <div class="modal-overlay widget-modal" id="weatherModal">
  <div class="modal-box">
   <button class="close-btn" onclick="$('#weatherModal').classList.remove('show')">✕</button>
-  <h2><svg class="icon-lg"><use href="#weather-icon" style="display:none"/></svg> Настройки погоды</h2>
+  <h2>Настройки погоды</h2>
   <div class="current" id="weatherCurrent">Текущий город: —</div>
   <div class="field">
    <label>Город</label>
@@ -362,7 +448,6 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
  </div>
 </div>
 
-<!-- Модалка часов -->
 <div class="modal-overlay widget-modal" id="clockModal">
  <div class="modal-box">
   <button class="close-btn" onclick="$('#clockModal').classList.remove('show')">✕</button>
@@ -380,26 +465,124 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
  </div>
 </div>
 
-<!-- Модалка инструкции -->
 <div class="modal-overlay" id="helpModal">
  <div class="modal-box">
   <button class="close-btn" onclick="$('#helpModal').classList.remove('show')">✕</button>
   <h2><svg class="icon-lg"><use href="#book-icon"/></svg> Как работает FlyQuiry</h2>
   <h3><svg class="icon"><use href="#info-icon"/></svg> Что это</h3>
-  <p>FlyQuiry — безопасный метапоисковик. Он отправляет запрос в <b>Яндекс</b> и <b>Wikipedia</b>, собирает выдачу, фильтрует нежелательные сайты и показывает чистые результаты.</p>
-  <h3><svg class="icon"><use href="#dns-icon"/></svg> Режимы</h3>
-  <p><b>Личный</b> — вы сами управляете фильтрацией. <b>Семейный</b> — родительский контроль: администратор добавляет участников и задаёт ограничения. <b>Школьный/ВУЗ</b> — до 3 администраторов управляют учебными аккаунтами и видят историю посещений.</p>
-  <h3><svg class="icon"><use href="#shield"/></svg> Безопасно ли</h3>
+  <p>FlyQuiry — безопасный метапоисковик. Запросы отправляются в <b>Яндекс</b> и <b>Wikipedia</b>, результаты фильтруются по вашему режиму и чёрному списку.</p>
+  <h3><svg class="icon"><use href="#search-icon"/></svg> Начальный экран</h3>
+  <p>Здесь отображаются:</p>
   <ul>
-   <li>Запросы идут напрямую в Яндекс/Wikipedia — мы не храним и не передаём данные третьим лицам.</li>
+   <li><b>Часы</b> — текущее время и дата. <b>Кликните по блоку</b>, чтобы выбрать часовой пояс.</li>
+   <li><b>Погода</b> — температура и описание для вашего города. Иконка меняется в зависимости от погоды (солнце/дождь/снег/гроза/туман). <b>Кликните по блоку</b>, чтобы сменить город.</li>
+   <li><b>Новости</b> — список за последние 24 часа с датой, заголовком и источником. Клик по заголовку открывает статью. Внизу — ссылка «Посмотреть предыдущие новости».</li>
+  </ul>
+  <p>При вводе запроса часы, погода и новости <b>скрываются</b>. Чтобы вернуться — очистите строку поиска и нажмите <b>Enter</b> или кнопку <b>«Поиск»</b>.</p>
+  <h3><svg class="icon"><use href="#search-icon"/></svg> Поиск</h3>
+  <ul>
+   <li>Введите запрос в строку и нажмите <b>Enter</b> или кнопку <b>«Поиск»</b>.</li>
+   <li>Клик по результату — откроет сайт в новой вкладке (если не заблокирован).</li>
+   <li>Если сайт в чёрном списке или запрещён режимом — увидите «⛔ Доступ заблокирован / ⏱ Превышено время ожидания». Перейти нельзя.</li>
+  </ul>
+  <h3><svg class="icon"><use href="#settings-icon"/></svg> Шапка</h3>
+  <ul>
+   <li><b>Иконка темы</b> (солнце/луна) — переключает светлую и тёмную тему. Снежинки в светлой теме голубые, в тёмной — белые.</li>
+   <li><b>Иконка помощи</b> (вопрос в круге) — открывает эту инструкцию.</li>
+   <li><b>Бейдж режима</b> — показывает текущий план (Личный/Семейный/Школьный).</li>
+   <li><b>Иконка настроек</b> (шестерёнка) — открывает панель настроек справа.</li>
+   <li><b>Иконка выхода</b> (дверь со стрелкой) — выходит из аккаунта.</li>
+  </ul>
+  <h3><svg class="icon"><use href="#settings-icon"/></svg> Панель настроек</h3>
+  <ul>
+   <li><b>Режим фильтрации</b> — Базовый/Безопасный/Семейный. Клик по карточке выбирает режим, кнопка «Применить» сохраняет после ввода пароля.</li>
+   <li><b>Белый список</b> — домены, которые всегда разрешены. Поле ввода + кнопка «Добавить».</li>
+   <li><b>Чёрный список</b> — домены, которые всегда заблокированы.</li>
+   <li><b>Управление группой</b> — только для Семейного и Школьного планов. Приглашение участников по email.</li>
+   <li><b>Экспорт/Импорт</b> — сохранение настроек в JSON-файл и загрузка на другом устройстве.</li>
+   <li><b>Удалить аккаунт</b> — полное удаление аккаунта и всех данных (необратимо).</li>
+  </ul>
+  <h3><svg class="icon"><use href="#dns-icon"/></svg> Режимы</h3>
+  <p><b>Личный</b> — вы сами управляете фильтрацией через чёрный/белый список.</p>
+  <p><b>Семейный</b> — родительский контроль: администратор добавляет участников, задаёт роли (взрослый/ребёнок) и ограничения. Автоматически блокируются категории 18+, казино, вредоносные сайты.</p>
+  <p><b>Школьный/ВУЗ</b> — до 3 администраторов управляют учебными аккаунтами. Автоматически блокируются 18+, казино, вредоносные, соцсети, игры и видео.</p>
+  <h3><svg class="icon"><use href="#shield"/></svg> Безопасность</h3>
+  <ul>
+   <li>Запросы идут напрямую в Яндекс/Wikipedia — мы не храним поисковые данные.</li>
    <li>Пароли хранятся в Firebase Auth (шифрование Google).</li>
-   <li>Чёрный/белый список и режим синхронизируются между устройствами.</li>
+   <li>Чёрный/белый список и режим синхронизируются между устройствами через Firebase.</li>
   </ul>
   <div class="modal-actions"><button class="btn-primary" onclick="$('#helpModal').classList.remove('show')">Понятно</button></div>
  </div>
 </div>
 
-<!-- Новогоднее поздравление -->
+<div class="modal-overlay" id="deleteAccountModal">
+ <div class="modal-box" style="max-width:450px">
+  <button class="close-btn" onclick="$('#deleteAccountModal').classList.remove('show')">✕</button>
+  <h2 style="color:var(--danger)"><svg class="icon-lg"><use href="#warn-icon"/></svg> Удаление аккаунта</h2>
+  <p style="margin:12px 0;color:var(--gray);font-size:14px">Это действие необратимо. Все ваши данные (чёрный/белый список, режим, история) будут удалены навсегда.</p>
+  <div class="field">
+   <label>Пароль от аккаунта</label>
+   <input type="password" id="deletePwd" placeholder="Введите пароль">
+  </div>
+  <div class="field">
+   <label>Введите слово <b>УДАЛИТЬ</b> (капсом)</label>
+   <input type="text" id="deleteConfirm" placeholder="УДАЛИТЬ" style="text-transform:uppercase">
+  </div>
+  <div class="field" style="display:flex;align-items:flex-start;gap:8px">
+   <input type="checkbox" id="deleteCheck" disabled>
+   <label for="deleteCheck" style="font-size:13px;color:var(--gray);cursor:not-allowed" id="deleteCheckLabel">
+    Я понимаю что после удаления аккаунта все мои данные сотрутся на FlyQuiry (<span id="deleteTimer">5</span> сек)
+   </label>
+  </div>
+  <div class="actions" style="margin-top:20px">
+   <button class="btn-cancel" onclick="$('#deleteAccountModal').classList.remove('show')">Отмена</button>
+   <button class="btn-save" id="deleteBtn" disabled style="background:var(--danger)">Удалить аккаунт</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal-overlay" id="resetPwdModal">
+ <div class="modal-box" style="max-width:420px">
+  <button class="close-btn" onclick="$('#resetPwdModal').classList.remove('show')">✕</button>
+  <h2><svg class="icon-lg"><use href="#lock-icon"/></svg> Восстановление пароля</h2>
+  <div id="resetStep1">
+   <p style="margin:12px 0;font-size:14px;color:var(--gray)">Код отправлен на <b id="resetEmail">—</b>. Введите 5-значный код (буквы и цифры).</p>
+   <div class="field">
+    <label>Код подтверждения</label>
+    <input type="text" id="resetCode" placeholder="A3b9K" maxlength="5" style="letter-spacing:4px;font-size:18px;text-align:center">
+   </div>
+   <p style="font-size:13px;color:var(--gray)">Осталось попыток: <b id="resetAttempts">3</b></p>
+   <div class="actions" style="margin-top:20px">
+    <button class="btn-cancel" onclick="$('#resetPwdModal').classList.remove('show')">Отмена</button>
+    <button class="btn-save" id="resetCodeBtn">Проверить</button>
+   </div>
+  </div>
+  <div id="resetStep2" style="display:none">
+   <p style="margin:12px 0;font-size:14px;color:var(--success)">✓ Код верный. Введите новый пароль.</p>
+   <div class="field">
+    <label>Новый пароль</label>
+    <input type="password" id="newPwd" placeholder="Минимум 6 символов">
+   </div>
+   <div class="field">
+    <label>Повторите пароль</label>
+    <input type="password" id="newPwd2" placeholder="Повторите пароль">
+   </div>
+   <div class="actions" style="margin-top:20px">
+    <button class="btn-cancel" onclick="$('#resetPwdModal').classList.remove('show')">Отмена</button>
+    <button class="btn-save" id="newPwdBtn">Сохранить</button>
+   </div>
+  </div>
+  <div id="resetBlocked" style="display:none">
+   <p style="margin:20px 0;font-size:14px;color:var(--danger);text-align:center">⛔ Аккаунт заблокирован на 24 часа из-за слишком большого количества неудачных попыток.</p>
+   <p style="font-size:13px;color:var(--gray);text-align:center">Разблокировка: <b id="resetUnlockTime">—</b></p>
+   <div class="actions" style="margin-top:20px">
+    <button class="btn-cancel" onclick="$('#resetPwdModal').classList.remove('show')">Закрыть</button>
+   </div>
+  </div>
+ </div>
+</div>
+
 <div class="modal-overlay xmas-greet-modal" id="xmasGreetModal">
  <div class="modal-box">
   <h2>🎄 С Новым годом! 🎄</h2>
@@ -448,38 +631,49 @@ body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
    <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
  </div>
+ <div class="admin-section">
+  <h3 style="color:var(--danger)"><svg class="icon"><use href="#warn-icon"/></svg> Опасная зона</h3>
+  <p class="subtitle">Удаление аккаунта необратимо.</p>
+  <button class="btn-small danger" id="deleteAccountBtn" style="margin-top:8px">Удалить аккаунт</button>
+ </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const FUNCTION_URL = "https://functions.yandexcloud.net/d4eq3dcme4k4ld58llsd";
-const DEMO_LIMIT = 3;
+// EmailJS — замени на свои ключи после регистрации на emailjs.com
+const EMAILJS_PUBLIC_KEY='g6h8CQ2t3LT58bp_d'; // вставь свой Public Key
+const EMAILJS_SERVICE='service_flype';    // вставь свой Service ID
+const EMAILJS_TEMPLATE='template_3wz4e7m';   // вставь свой Template ID
+if(EMAILJS_PUBLIC_KEY)emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 
-const DEFAULT_BLACKLIST = [];
-const DNS_SAFE = [];
-const DNS_FAMILY_EXTRA = [];
+const FUNCTION_URL="https://functions.yandexcloud.net/d4eq3dcme4k4ld58llsd";
+const DEMO_LIMIT=3;
 
-const CATEGORIES = {
-  adult:[], gambling:[], malicious:[],
-  social:['vk.com','vk.ru','ok.ru','instagram.com','facebook.com','twitter.com','x.com','tiktok.com','telegram.org','telegram.me','whatsapp.com','viber.com','snapchat.com','linkedin.com','pinterest.com','reddit.com'],
-  video:['youtube.com','youtu.be','rutube.ru','kinopoisk.ru','ivi.ru','okko.tv','more.tv','wink.ru','twitch.tv','dzen.ru'],
-  games:['steampowered.com','store.steampowered.com','steamcommunity.com','epicgames.com','roblox.com','discord.com','discord.gg','playstation.com','xbox.com','ea.com','ubisoft.com','gog.com'],
-  shopping:['wildberries.ru','ozon.ru','aliexpress.ru','aliexpress.com','market.yandex.ru','beru.ru','avito.ru','lamoda.ru']
+const DEFAULT_BLACKLIST = ['pornhub.com', 'xvideos.com', 'xnxx.com', '1xbet.com', 'fonbet.ru', 'winline.ru', 'darknet.com', 'onion.link'];
+const DNS_SAFE = ['1xbet.com', 'fonbet.ru', 'winline.ru', 'darknet.com', 'onion.link'];
+const DNS_FAMILY_EXTRA = ['pornhub.com', 'xvideos.com', 'xnxx.com'];
+
+const CATEGORIES={
+ adult:[pornhub.com, xvideos.com, xnxx.com],gambling:[1xbet.com, fonbet.ru, winline.ru],malicious:[darknet.com, onion.link],
+ social:['vk.com','vk.ru','ok.ru','instagram.com','facebook.com','twitter.com','x.com','tiktok.com','telegram.org','telegram.me','whatsapp.com','viber.com','snapchat.com','linkedin.com','pinterest.com','reddit.com'],
+ video:['youtube.com','youtu.be','rutube.ru','kinopoisk.ru','ivi.ru','okko.tv','more.tv','wink.ru','twitch.tv','dzen.ru'],
+ games:['steampowered.com','store.steampowered.com','steamcommunity.com','epicgames.com','roblox.com','discord.com','discord.gg','playstation.com','xbox.com','ea.com','ubisoft.com','gog.com'],
+ shopping:['wildberries.ru','ozon.ru','aliexpress.ru','aliexpress.com','market.yandex.ru','beru.ru','avito.ru','lamoda.ru']
 };
-const MODE_CATEGORIES = {
-  personal:[],
-  family:['adult','gambling','malicious'],
-  school:['adult','gambling','malicious','social','games','video']
+const MODE_CATEGORIES={
+ personal:[],
+ family:['adult','gambling','malicious'],
+ school:['adult','gambling','malicious','social','games','video']
 };
 
-const DNS_INFO = {
+const DNS_INFO={
  base:{label:'Базовый',ips:['77.88.8.8','77.88.8.1'],doh:'common.dot.dns.yandex.net',dot:'common.dot.dns.yandex.net:853'},
  safe:{label:'Безопасный',ips:['77.88.8.88','77.88.8.2'],doh:'safe.dot.dns.yandex.net',dot:'safe.dot.dns.yandex.net:853'},
  family:{label:'Семейный',ips:['77.88.8.7','77.88.8.3'],doh:'family.dot.dns.yandex.net',dot:'family.dot.dns.yandex.net:853'}
 };
 
-const firebaseConfig = {
+const firebaseConfig={
  apiKey:"AIzaSyB4u4xtruJbFGjvs327v9ig6txvYhJqYzU",
  authDomain:"flyquiry-91564.firebaseapp.com",
  projectId:"flyquiry-91564",
@@ -527,6 +721,13 @@ let loginMode='login';
 $('#tabLogin').onclick=()=>{loginMode='login';$('#tabLogin').classList.add('active');$('#tabReg').classList.remove('active');$('#regFields').style.display='none';$('#authBtn').textContent='Войти';};
 $('#tabReg').onclick=()=>{loginMode='reg';$('#tabReg').classList.add('active');$('#tabLogin').classList.remove('active');$('#regFields').style.display='block';$('#authBtn').textContent='Создать';};
 $('#goReg').onclick=e=>{e.preventDefault();$('#tabReg').click();};
+
+function normalizeName(name){
+ if(!name)return'Пользователь';
+ if(name.includes('@'))return name.split('@')[0]||'Пользователь';
+ if(name.length>30)return'Пользователь';
+ return name;
+}
 
 $('#authBtn').onclick=async()=>{
  const email=$('#authEmail').value.trim().toLowerCase(),pass=$('#authPass').value,err=$('#authErr');
@@ -594,7 +795,6 @@ $('#googleBtn').onclick=async()=>{
     blacklist:cloud.blacklist||[...DEFAULT_BLACKLIST],whitelist:cloud.whitelist||[],
     members:cloud.members||[],strictMode:!!cloud.strictMode,dnsMode:cloud.dnsMode||'base'};
   }else{
-   // Берём имя из displayName, если нет — из email (часть до @), если и это пусто — "Пользователь"
    let name=fbUser.displayName;
    if(!name||name.includes('@')){
     const emailPart=fbUser.email?fbUser.email.split('@')[0]:null;
@@ -625,15 +825,6 @@ $('#demoBtn').onclick=()=>{
  $('#searchResult').innerHTML='<div class="demo-notice"><svg class="icon"><use href="#info-icon"/></svg> Демо: осталось <b>'+(DEMO_LIMIT-demoCount)+'</b> запросов.</div>';
  if(pendingQuery){$('#searchInput').value=pendingQuery;currentSearchMode='base';doSearch();}
 };
-
-// ===== ИСПРАВЛЕНИЕ: нормализация имени =====
-function normalizeName(name){
- if(!name)return'Пользователь';
- // Если имя похоже на email (содержит @ или слишком длинное без пробелов) — берём часть до @ или "Пользователь"
- if(name.includes('@'))return name.split('@')[0]||'Пользователь';
- if(name.length>30)return'Пользователь';
- return name;
-}
 
 function enterApp(){
  if(!currentUser)return;
@@ -674,7 +865,17 @@ $('#searchInput').onkeypress=e=>{if(e.key==='Enter')doSearch();};
 
 async function doSearch(){
  const q=$('#searchInput').value.trim();
- if(!q)return;
+
+ if(!q){
+  $('#infoBar').style.display='flex';
+  $('#newsSection').style.display='block';
+  $('#searchResult').innerHTML='';
+  $('#resultsList').innerHTML='';
+  return;
+ }
+
+ $('#infoBar').style.display='none';
+ $('#newsSection').style.display='none';
 
  if(demoMode){
   demoCount++;
@@ -778,7 +979,6 @@ $('#dnsApplyBtn').onclick=()=>{
 
 $('#adminBtn').onclick=()=>{if(demoMode){showToast('Демо: настройки недоступны');return;}$('#adminPanel').classList.add('show');};
 $('#closeAdmin').onclick=()=>{$('#adminPanel').classList.remove('show');};
-$('#adminPanel').classList.remove('show');
 $('#logoutBtn').onclick=()=>{if(fbAuth)fbAuth.signOut();localStorage.removeItem('flyquiry_session');location.reload();};
 $('#helpBtn').onclick=e=>{e.preventDefault();$('#helpModal').classList.add('show');};
 
@@ -860,7 +1060,6 @@ $('#importFile').onchange=e=>{
  reader.readAsText(file);e.target.value='';
 };
 
-// ===== ПРИВЕТСТВИЕ =====
 function showGreeting(){
  if(!currentUser)return;
  const h=new Date().getHours();
@@ -875,20 +1074,13 @@ function showGreeting(){
  }
  const el=document.createElement('div');el.className='greeting';el.innerHTML=msg;
  el.onclick=()=>el.remove();
- // Вставляем после info-bar, перед news-section
  const ref=$('.news-section');
  if(ref)ref.parentNode.insertBefore(el,ref);
  else $('#searchPage').appendChild(el);
  setTimeout(()=>el.remove(),6000);
 }
 
-// ===== ЧАСЫ И ЧАСОВОЙ ПОЯС =====
-const TIMEZONES=[
- 'Europe/Moscow','Europe/Kaliningrad','Europe/Samara','Asia/Yekaterinburg',
- 'Asia/Omsk','Asia/Krasnoyarsk','Asia/Irkutsk','Asia/Yakutsk','Asia/Vladivostok',
- 'Asia/Magadan','Asia/Kamchatka','Europe/London','Europe/Berlin','Europe/Paris',
- 'America/New_York','America/Los_Angeles','Asia/Tokyo','Asia/Shanghai','Australia/Sydney'
-];
+const TIMEZONES=['Europe/Moscow','Europe/Kaliningrad','Europe/Samara','Asia/Yekaterinburg','Asia/Omsk','Asia/Krasnoyarsk','Asia/Irkutsk','Asia/Yakutsk','Asia/Vladivostok','Asia/Magadan','Asia/Kamchatka','Europe/London','Europe/Berlin','Europe/Paris','America/New_York','America/Los_Angeles','Asia/Tokyo','Asia/Shanghai','Australia/Sydney'];
 
 function fillTimezoneSelect(){
  const sel=$('#clockTimezone');
@@ -920,19 +1112,8 @@ function saveClockTimezone(){
  showToast('Часовой пояс: '+tz.replace(/_/g,' '));
 }
 
-// ===== ПОГОДА =====
-const WCODE={0:'w-sun',1:'w-sun',2:'w-cloud',3:'w-cloud',45:'w-fog',48:'w-fog',
- 51:'w-rain',53:'w-rain',55:'w-rain',56:'w-rain',57:'w-rain',
- 61:'w-rain',63:'w-rain',65:'w-rain',66:'w-rain',67:'w-rain',
- 71:'w-snow',73:'w-snow',75:'w-snow',77:'w-snow',
- 80:'w-rain',81:'w-rain',82:'w-rain',85:'w-snow',86:'w-snow',
- 95:'w-storm',96:'w-storm',99:'w-storm'};
-const WTEXT={0:'ясно',1:'малооблачно',2:'переменно',3:'облачно',45:'туман',48:'изморозь',
- 51:'морось',53:'морось',55:'морось',56:'лед. морось',57:'лед. морось',
- 61:'дождь',63:'дождь',65:'ливень',66:'лед. дождь',67:'лед. дождь',
- 71:'снег',73:'снег',75:'снег',77:'снежная крупа',
- 80:'дождь',81:'дождь',82:'ливень',85:'снег',86:'снегопад',
- 95:'гроза',96:'гроза с градом',99:'сильная гроза'};
+const WCODE={0:'w-sun',1:'w-sun',2:'w-cloud',3:'w-cloud',45:'w-fog',48:'w-fog',51:'w-rain',53:'w-rain',55:'w-rain',56:'w-rain',57:'w-rain',61:'w-rain',63:'w-rain',65:'w-rain',66:'w-rain',67:'w-rain',71:'w-snow',73:'w-snow',75:'w-snow',77:'w-snow',80:'w-rain',81:'w-rain',82:'w-rain',85:'w-snow',86:'w-snow',95:'w-storm',96:'w-storm',99:'w-storm'};
+const WTEXT={0:'ясно',1:'малооблачно',2:'переменно',3:'облачно',45:'туман',48:'изморозь',51:'морось',53:'морось',55:'морось',56:'лед. морось',57:'лед. морось',61:'дождь',63:'дождь',65:'ливень',66:'лед. дождь',67:'лед. дождь',71:'снег',73:'снег',75:'снег',77:'снежная крупа',80:'дождь',81:'дождь',82:'ливень',85:'снег',86:'снегопад',95:'гроза',96:'гроза с градом',99:'сильная гроза'};
 
 function getWeatherIcon(code){return WCODE[code]||'w-cloud';}
 
@@ -971,7 +1152,6 @@ function saveWeatherCity(){
  showToast('Город: '+city);
 }
 
-// ===== НОВОСТИ СПИСКОМ =====
 async function loadNews(){
  const feeds=[
   {url:'https://lenta.ru/rss/news',name:'Lenta.ru'},
@@ -1019,7 +1199,6 @@ async function loadNews(){
 }
 loadNews();setInterval(loadNews,300000);
 
-// ===== ИСТОРИЯ ПОСЕЩЕНИЙ =====
 function logVisit(url,title,q){
  if(!fbUser||!fbDb)return;
  fbDb.ref('history/'+fbUser.uid).push({url,title,q,ts:Date.now()});
@@ -1029,12 +1208,210 @@ async function readHistory(uid){
  return Object.values(v).sort((a,b)=>b.ts-a.ts).slice(0,50);
 }
 
+// ===== ТЕМА =====
+function applyTheme(t){
+ document.body.classList.toggle('dark',t==='dark');
+ $('#themeIcon').innerHTML='<use href="#'+(t==='dark'?'sun-icon':'moon-icon')+'"/>';
+ localStorage.setItem('fq_theme',t);
+}
+applyTheme(localStorage.getItem('fq_theme')||'light');
+$('#themeBtn').onclick=()=>applyTheme(document.body.classList.contains('dark')?'light':'dark');
+
+// ===== УДАЛЕНИЕ АККАУНТА =====
+let deleteTimerInterval=null;
+
+$('#deleteAccountBtn').onclick=()=>{
+ if(demoMode)return showToast('Демо: удаление недоступно');
+ $('#deletePwd').value='';
+ $('#deleteConfirm').value='';
+ $('#deleteCheck').checked=false;
+ $('#deleteCheck').disabled=true;
+ $('#deleteBtn').disabled=true;
+ $('#deleteTimer').textContent='5';
+ $('#deleteCheckLabel').style.cursor='not-allowed';
+ $('#deleteCheckLabel').innerHTML='Я понимаю что после удаления аккаунта все мои данные сотрутся на FlyQuiry (<span id="deleteTimer">5</span> сек)';
+ $('#deleteAccountModal').classList.add('show');
+
+ let sec=5;
+ clearInterval(deleteTimerInterval);
+ deleteTimerInterval=setInterval(()=>{
+  sec--;
+  const timerEl=$('#deleteTimer');
+  if(timerEl)timerEl.textContent=sec;
+  if(sec<=0){
+   clearInterval(deleteTimerInterval);
+   $('#deleteCheck').disabled=false;
+   $('#deleteCheckLabel').style.cursor='pointer';
+   $('#deleteCheckLabel').innerHTML='Я понимаю что после удаления аккаунта все мои данные сотрутся на FlyQuiry';
+  }
+ },1000);
+};
+
+$('#deleteCheck').onchange=()=>{
+ const pwd=$('#deletePwd').value.trim();
+ const confirm=$('#deleteConfirm').value.trim();
+ const check=$('#deleteCheck').checked;
+ $('#deleteBtn').disabled=!(pwd&&confirm==='УДАЛИТЬ'&&check);
+};
+
+$('#deletePwd').oninput=$('#deleteConfirm').oninput=()=>{
+ const pwd=$('#deletePwd').value.trim();
+ const confirm=$('#deleteConfirm').value.trim();
+ const check=$('#deleteCheck').checked;
+ $('#deleteBtn').disabled=!(pwd&&confirm==='УДАЛИТЬ'&&check);
+};
+
+$('#deleteBtn').onclick=async()=>{
+ const pwd=$('#deletePwd').value;
+ const confirm=$('#deleteConfirm').value.trim();
+ if(confirm!=='УДАЛИТЬ')return showToast('Введите УДАЛИТЬ капсом');
+
+ if(fbAuth&&fbUser){
+  try{
+   const cred=firebase.auth.EmailAuthProvider.credential(fbUser.email,pwd);
+   await fbUser.reauthenticateWithCredential(cred);
+   await fbDb.ref('users/'+fbUser.uid).remove();
+   await fbDb.ref('history/'+fbUser.uid).remove();
+   await fbUser.delete();
+   showToast('Аккаунт удалён');
+   setTimeout(()=>location.reload(),1500);
+  }catch(e){
+   showToast('Неверный пароль или ошибка: '+e.message);
+  }
+ }else{
+  if(users[session]&&users[session].pass===pwd){
+   delete users[session];
+   localStorage.setItem('flyquiry_users',JSON.stringify(users));
+   localStorage.removeItem('flyquiry_session');
+   showToast('Аккаунт удалён');
+   setTimeout(()=>location.reload(),1500);
+  }else{
+   showToast('Неверный пароль');
+  }
+ }
+};
+
+// ===== ВОССТАНОВЛЕНИЕ ПАРОЛЯ =====
+let resetCode=null;
+let resetAttempts=3;
+let resetEmail='';
+
+$('#goReset').onclick=(e)=>{
+ e.preventDefault();
+ const email=$('#authEmail').value.trim().toLowerCase();
+ if(!email){showToast('Сначала введите email аккаунта');return;}
+ resetEmail=email;
+ resetAttempts=3;
+ $('#resetEmail').textContent=resetEmail;
+ $('#resetAttempts').textContent=resetAttempts;
+ $('#resetStep1').style.display='block';
+ $('#resetStep2').style.display='none';
+ $('#resetBlocked').style.display='none';
+ $('#resetCode').value='';
+ $('#newPwd').value='';
+ $('#newPwd2').value='';
+
+ const blocked=localStorage.getItem('fq_reset_blocked_'+resetEmail);
+ if(blocked){
+  const unlockTime=parseInt(blocked);
+  if(Date.now()<unlockTime){
+   $('#resetStep1').style.display='none';
+   $('#resetBlocked').style.display='block';
+   $('#resetUnlockTime').textContent=new Date(unlockTime).toLocaleString('ru-RU');
+   $('#resetPwdModal').classList.add('show');
+   return;
+  }else{
+   localStorage.removeItem('fq_reset_blocked_'+resetEmail);
+  }
+ }
+
+ resetCode=generateResetCode();
+ console.log('Код восстановления (тест):',resetCode);
+ sendResetCode(resetEmail,resetCode);
+ $('#resetPwdModal').classList.add('show');
+};
+
+function generateResetCode(){
+ const chars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+ let code='';
+ for(let i=0;i<5;i++)code+=chars.charAt(Math.floor(Math.random()*chars.length));
+ return code;
+}
+
+async function sendResetCode(email,code){
+ if(EMAILJS_PUBLIC_KEY&&EMAILJS_SERVICE&&EMAILJS_TEMPLATE&&typeof emailjs!=='undefined'){
+  try{
+   await emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,{
+    to_email:email,
+    reset_code:code,
+    to_name:currentUser?currentUser.name:'Пользователь'
+   });
+   showToast('Код отправлен на '+email);
+   return;
+  }catch(e){
+   console.error('EmailJS error:',e);
+  }
+ }
+ showToast('Код восстановления: '+code+' (настройте EmailJS для отправки на почту)');
+}
+
+$('#resetCodeBtn').onclick=async()=>{
+ const input=$('#resetCode').value.trim();
+ if(!input)return showToast('Введите код');
+
+ if(input===resetCode){
+  $('#resetStep1').style.display='none';
+  $('#resetStep2').style.display='block';
+  localStorage.removeItem('fq_reset_attempts_'+resetEmail);
+ }else{
+  resetAttempts--;
+  $('#resetAttempts').textContent=resetAttempts;
+  localStorage.setItem('fq_reset_attempts_'+resetEmail,resetAttempts);
+
+  if(resetAttempts<=0){
+   const unlockTime=Date.now()+24*60*60*1000;
+   localStorage.setItem('fq_reset_blocked_'+resetEmail,unlockTime);
+   $('#resetStep1').style.display='none';
+   $('#resetBlocked').style.display='block';
+   $('#resetUnlockTime').textContent=new Date(unlockTime).toLocaleString('ru-RU');
+   showToast('Аккаунт заблокирован на 24 часа');
+  }else{
+   showToast('Неверный код. Осталось попыток: '+resetAttempts);
+  }
+ }
+};
+
+$('#newPwdBtn').onclick=async()=>{
+ const pwd=$('#newPwd').value;
+ const pwd2=$('#newPwd2').value;
+ if(pwd.length<6)return showToast('Пароль минимум 6 символов');
+ if(pwd!==pwd2)return showToast('Пароли не совпадают');
+
+ if(fbAuth&&fbUser){
+  try{
+   await fbUser.updatePassword(pwd);
+   showToast('Пароль изменён');
+   $('#resetPwdModal').classList.remove('show');
+  }catch(e){
+   showToast('Ошибка: '+e.message);
+  }
+ }else{
+  if(users[resetEmail]){
+   users[resetEmail].pass=pwd;
+   localStorage.setItem('flyquiry_users',JSON.stringify(users));
+   showToast('Пароль изменён');
+   $('#resetPwdModal').classList.remove('show');
+  }else{
+   showToast('Аккаунт не найден');
+  }
+ }
+};
+
 // ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ =====
 function isXmasPeriod(){
  const now=new Date();
- const m=now.getMonth()+1; // 1-12
+ const m=now.getMonth()+1;
  const d=now.getDate();
- // С 10 декабря по 20 января
  if(m===12&&d>=10)return true;
  if(m===1&&d<=20)return true;
  return false;
@@ -1100,7 +1477,6 @@ function createSnow(){
 
 function closeXmasGreet(){$('#xmasGreetModal').classList.remove('show');}
 
-// Запуск новогоднего оформления
 initXmas();
 </script>
 </body>
