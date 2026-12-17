@@ -650,9 +650,23 @@ if(EMAILJS_PUBLIC_KEY)emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 const FUNCTION_URL="https://functions.yandexcloud.net/d4eq3dcme4k4ld58llsd";
 const DEMO_LIMIT=3;
 
-const DEFAULT_BLACKLIST = ['pornhub.com', 'xvideos.com', 'xnxx.com', '1xbet.com', 'fonbet.ru', 'winline.ru', 'darknet.com', 'onion.link'];
-const DNS_SAFE = ['1xbet.com', 'fonbet.ru', 'winline.ru', 'darknet.com', 'onion.link'];
-const DNS_FAMILY_EXTRA = ['pornhub.com', 'xvideos.com', 'xnxx.com'];
+const DEFAULT_BLACKLIST = [
+  'pornhub.com', 'xvideos.com', 'xnxx.com',
+  '1xbet.com', 'fonbet.ru', 'winline.ru',
+  'darknet.com', 'onion.link'
+  // добавь остальные домены из своего старого файла
+];
+
+const DNS_SAFE = [
+  '1xbet.com', 'fonbet.ru', 'winline.ru',
+  'darknet.com', 'onion.link'
+  // казино, фишинг, вредоносные
+];
+
+const DNS_FAMILY_EXTRA = [
+  'pornhub.com', 'xvideos.com', 'xnxx.com'
+  // контент 18+
+];
 
 const CATEGORIES={
  adult:[pornhub.com, xvideos.com, xnxx.com],gambling:[1xbet.com, fonbet.ru, winline.ru],malicious:[darknet.com, onion.link],
