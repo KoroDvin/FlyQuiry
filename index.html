@@ -778,7 +778,7 @@ $('#dnsApplyBtn').onclick=()=>{
 
 $('#adminBtn').onclick=()=>{if(demoMode){showToast('Демо: настройки недоступны');return;}$('#adminPanel').classList.add('show');};
 $('#closeAdmin').onclick=()=>{$('#adminPanel').classList.remove('show');};
-$('#adminPanel').classList.remove('show');};
+$('#adminPanel').classList.remove('show');
 $('#logoutBtn').onclick=()=>{if(fbAuth)fbAuth.signOut();localStorage.removeItem('flyquiry_session');location.reload();};
 $('#helpBtn').onclick=e=>{e.preventDefault();$('#helpModal').classList.add('show');};
 
