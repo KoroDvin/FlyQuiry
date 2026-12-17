@@ -1180,7 +1180,7 @@ async function loadNews(){
  let items=[];
  for(const f of feeds){
   try{
-   const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(f.url));
+   const r=await fetch('https://corsproxy.io/?url='+encodeURIComponent(f.url));
    const t=await r.text();
    const doc=new DOMParser().parseFromString(t,'text/xml');
    const list=doc.querySelectorAll('item');
