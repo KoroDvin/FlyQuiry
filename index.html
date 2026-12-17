@@ -3,10 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="description" content="FlyQuiry — безопасный метапоиск с фильтрацией сайтов и родительским контролем">
 <title>FlyQuiry — Безопасный поиск</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L8 14 L8 32 C8 46 18 56 32 60 C46 56 56 46 56 32 L56 14 Z' fill='%236ba4d4'/%3E%3Cpath d='M32 4 L56 14 L56 32 C56 46 46 56 32 60 L32 4 Z' fill='%232c3e50'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L8 14 L8 32 C8 46 18 56 32 60 C46 56 56 46 56 32 L56 14 Z' fill='%236ba4d4'/%3E%3Cpath d='M32 4 L56 14 L56 32 C56 46 46 56 32 60 L32 4 Z' fill='%232c3e50'/%3E%3C/svg%3E">
 <link rel="search" type="application/opensearchdescription+xml" title="FlyQuiry" href="https://korodvin.github.io/flyquiry/opensearch.xml">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -15,29 +13,101 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100%;overflow-x:hidden}
-:root{--blue:#6ba4d4;--blue-dark:#4a8ab5;--dark:#2c3e50;--gray:#7f8c8d;--light:#ecf0f1;--danger:#e74c3c;--success:#27ae60;--warn:#f39c12}
+:root{--blue:#6ba4d4;--blue-dark:#4a8ab5;--dark:#2c3e50;--gray:#7f8c8d;--light:#ecf0f1;--danger:#e74c3c;--success:#27ae60;--warn:#f39c12;--xmas-red:#c0392b;--xmas-green:#27ae60;--xmas-gold:#f1c40f}
 
 .icon{width:18px;height:18px;vertical-align:middle;flex-shrink:0}
 .icon-sm{width:16px;height:16px}
 .icon-lg{width:22px;height:22px}
+.icon-xl{width:32px;height:32px}
 
-/* ===== ЛОГОТИП НАД ПОИСКОМ (мобильный) ===== */
+/* ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ ===== */
+body.xmas{background:linear-gradient(180deg,#e8f4f8 0%,#f5f7fa 40%)}
+body.xmas .header{background:linear-gradient(90deg,#1a4d2e,#2d6a4f,#1a4d2e);border-bottom:3px solid var(--xmas-gold)}
+body.xmas .header-logo h1{color:#fff}
+body.xmas .header-logo h1 span{color:var(--xmas-gold)}
+body.xmas .header-title{color:#d8f3dc}
+body.xmas .search-box input{border-color:var(--xmas-red)}
+body.xmas .search-box button{background:var(--xmas-red);color:#fff;border-color:var(--xmas-red)}
+body.xmas .btn-login{background:var(--xmas-red)}
+body.xmas .btn-small{border-color:var(--xmas-green);color:var(--xmas-green)}
+body.xmas .result-item{border-left-color:var(--xmas-green)}
+body.xmas .user-badge{background:var(--xmas-green)}
+body.xmas .greeting{background:#fff3cd;border-left-color:var(--xmas-gold)}
+
+/* Гирлянда */
+.garland{position:absolute;top:0;left:0;right:0;height:8px;display:none;overflow:hidden;z-index:60}
+body.xmas .garland{display:block}
+.garland::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--xmas-red) 0 20px,var(--xmas-gold) 20px 40px,var(--xmas-green) 40px 60px,var(--xmas-red) 60px 80px);animation:garlandMove 3s linear infinite}
+@keyframes garlandMove{from{transform:translateX(0)}to{transform:translateX(-80px)}}
+
+/* Снег */
+.snow-container{position:fixed;inset:0;pointer-events:none;z-index:1;display:none;overflow:hidden}
+body.xmas .snow-container{display:block}
+.snowflake{position:absolute;top:-20px;color:#fff;font-size:14px;opacity:0.8;animation:snowFall linear infinite;user-select:none}
+@keyframes snowFall{0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) translateX(50px) rotate(360deg);opacity:0.3}}
+
+/* Колпачок на щите */
+.shield-wrap{position:relative;display:inline-block}
+.shield-wrap .hat{position:absolute;top:-14px;right:-10px;width:22px;height:22px;transform:rotate(15deg);display:none}
+body.xmas .shield-wrap .hat{display:block}
+
+/* ===== МОБИЛЬНЫЙ ЛОГОТИП ===== */
 .mobile-logo{display:none;align-items:center;gap:10px;justify-content:center;margin:18px 0 6px}
 .mobile-logo svg{width:34px;height:34px}
 .mobile-logo h1{font-size:24px;color:var(--dark);font-weight:700}
 .mobile-logo h1 span{color:var(--blue)}
+body.xmas .mobile-logo h1{color:var(--xmas-green)}
+body.xmas .mobile-logo h1 span{color:var(--xmas-red)}
 
 /* ===== ПРИВЕТСТВИЕ ===== */
-.greeting{max-width:760px;margin:10px auto 0;padding:12px 16px;background:#eaf3fb;border-left:3px solid var(--blue);border-radius:4px;font-size:14px;color:var(--dark);display:flex;align-items:center;gap:8px;cursor:pointer}
+.greeting{max-width:760px;margin:10px auto 0;padding:12px 16px;background:#eaf3fb;border-left:3px solid var(--blue);border-radius:4px;font-size:14px;color:var(--dark);display:block;cursor:pointer;line-height:1.5}
+.greeting .g-icon{display:inline-block;vertical-align:middle;margin-right:6px}
 
-/* ===== ИНФО-БАР (часы/погода/новости) ===== */
+/* ===== ИНФО-БАР ===== */
 .info-bar{max-width:760px;margin:10px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap}
-.info-card{flex:1;min-width:140px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:12px 14px;display:flex;align-items:center;gap:10px}
-.info-card .icon{width:22px;height:22px;color:var(--blue)}
+.info-card{flex:1;min-width:140px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s}
+.info-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(107,164,212,.2)}
+.info-card .icon{width:22px;height:22px;color:var(--blue);flex-shrink:0}
 .info-val{font-size:16px;font-weight:700;color:var(--dark)}
 .info-lbl{font-size:12px;color:var(--gray)}
-.info-card.news{flex:2;min-width:220px}
-.info-card.news .info-val{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+
+/* ===== НОВОСТИ СПИСКОМ ===== */
+.news-section{max-width:760px;margin:16px auto;padding:0 20px}
+.news-section h3{font-size:14px;color:var(--gray);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.news-list{background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden}
+.news-item{display:grid;grid-template-columns:90px 1fr 120px;gap:12px;padding:10px 14px;border-bottom:1px solid #f0f0f0;font-size:13px;align-items:center}
+.news-item:last-child{border-bottom:none}
+.news-item:hover{background:#f8f9fa}
+.news-date{color:var(--gray);font-size:12px;white-space:nowrap}
+.news-title{color:var(--dark);font-weight:500;line-height:1.4}
+.news-title a{color:inherit;text-decoration:none}
+.news-title a:hover{color:var(--blue);text-decoration:underline}
+.news-source{color:var(--blue-dark);font-size:12px;text-align:right;white-space:nowrap}
+.news-more{text-align:center;padding:12px;border-top:1px solid #e0e0e0}
+.news-more a{color:var(--blue);text-decoration:none;font-size:13px;font-weight:600}
+.news-more a:hover{text-decoration:underline}
+.news-empty{padding:20px;text-align:center;color:var(--gray);font-size:13px}
+
+/* ===== МОДАЛКИ НАСТРОЕК ===== */
+.widget-modal .modal-box{max-width:420px;padding:24px}
+.widget-modal h2{font-size:18px;margin-bottom:16px}
+.widget-modal .field{margin:14px 0}
+.widget-modal label{display:block;font-size:13px;color:var(--gray);margin-bottom:6px}
+.widget-modal input,.widget-modal select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:4px;font-size:14px;outline:none;background:var(--light)}
+.widget-modal input:focus,.widget-modal select:focus{border-color:var(--blue);background:#fff}
+.widget-modal .hint{font-size:12px;color:var(--gray);margin-top:4px}
+.widget-modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.widget-modal .actions button{padding:8px 18px;border:none;border-radius:4px;cursor:pointer;font-size:14px}
+.widget-modal .btn-save{background:var(--blue);color:#fff}
+.widget-modal .btn-cancel{background:var(--light);color:var(--dark)}
+.widget-modal .current{background:#eaf3fb;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:12px}
+
+/* ===== НОВОГОДНЕЕ ПОЗДРАВЛЕНИЕ ===== */
+.xmas-greet-modal .modal-box{max-width:500px;text-align:center;padding:40px 30px;background:linear-gradient(135deg,#fff 0%,#fff3cd 100%);border:3px solid var(--xmas-gold)}
+.xmas-greet-modal h2{justify-content:center;color:var(--xmas-red);font-size:24px}
+.xmas-greet-modal .greet-text{font-size:16px;line-height:1.7;color:var(--dark);margin:20px 0}
+.xmas-greet-modal .btn-xmas{background:var(--xmas-red);color:#fff;padding:12px 24px;border:none;border-radius:6px;font-size:15px;cursor:pointer;margin-top:10px}
+.xmas-greet-modal .btn-xmas:hover{background:#a93226}
 
 @media (max-width:768px){
   body{font-size:14px}
@@ -68,8 +138,11 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
   .btn-google{padding:10px 24px;font-size:14px}
   .btn-demo{padding:9px 24px;font-size:13px}
   .info-bar{padding:0 12px}
-  .info-card.news{flex:1 1 100%}
-  .greeting{margin:10px 12px 0}
+  .greeting{margin:10px 12px 0;font-size:14px}
+  .news-section{padding:0 12px}
+  .news-item{grid-template-columns:70px 1fr;gap:8px}
+  .news-source{grid-column:1/-1;text-align:left;font-size:11px;color:var(--blue-dark)}
+  .widget-modal .modal-box,.xmas-greet-modal .modal-box{width:100vw;height:auto;max-height:90vh;overflow-y:auto}
 }
 
 #auth{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#fff;position:relative;padding:20px}
@@ -182,6 +255,9 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
 </style>
 </head>
 <body>
+<div class="garland"></div>
+<div class="snow-container" id="snowContainer"></div>
+
 <svg style="display:none">
  <symbol id="shield" viewBox="0 0 64 64"><path d="M32 4 L8 14 L8 32 C8 46 18 56 32 60 C46 56 56 46 56 32 L56 14 Z" fill="#6ba4d4"/><path d="M32 4 L56 14 L56 32 C56 46 46 56 32 60 L32 4 Z" fill="#2c3e50"/></symbol>
  <symbol id="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></symbol>
@@ -200,12 +276,20 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
  <symbol id="book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
  <symbol id="clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
  <symbol id="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
- <symbol id="weather-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
  <symbol id="news-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></symbol>
+ <!-- Иконки погоды -->
+ <symbol id="w-sun" viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="w-cloud" viewBox="0 0 24 24" fill="none" stroke="#7f8c8d" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+ <symbol id="w-rain" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><line x1="8" y1="22" x2="8" y2="24"/><line x1="12" y1="22" x2="12" y2="24"/><line x1="16" y1="22" x2="16" y2="24"/></symbol>
+ <symbol id="w-snow" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><circle cx="8" cy="23" r="1" fill="#3498db"/><circle cx="12" cy="23" r="1" fill="#3498db"/><circle cx="16" cy="23" r="1" fill="#3498db"/></symbol>
+ <symbol id="w-storm" viewBox="0 0 24 24" fill="none" stroke="#8e44ad" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="13 20 11 24 14 24 12 28"/></symbol>
+ <symbol id="w-fog" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><line x1="4" y1="22" x2="20" y2="22"/><line x1="6" y1="24" x2="18" y2="24"/></symbol>
+ <!-- Новогодний колпачок -->
+ <symbol id="xmas-hat" viewBox="0 0 32 32"><path d="M16 2 L4 22 L28 22 Z" fill="#c0392b"/><circle cx="16" cy="2" r="3" fill="#fff"/><path d="M4 22 Q16 26 28 22" fill="#fff" stroke="#c0392b" stroke-width="1"/></symbol>
 </svg>
 
 <div id="auth">
- <div class="auth-logo"><svg><use href="#shield"/></svg><h1><span>Fly</span>Quiry</h1></div>
+ <div class="auth-logo"><div class="shield-wrap"><svg><use href="#shield"/></svg><svg class="hat"><use href="#xmas-hat"/></svg></div><h1><span>Fly</span>Quiry</h1></div>
  <div class="auth-tabs"><button id="tabLogin" class="active">Вход</button><button id="tabReg">Регистрация</button></div>
  <div class="auth-card">
   <div id="regFields" style="display:none">
@@ -228,8 +312,9 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
 
 <div id="searchPage" style="display:none">
  <div class="header">
+  <div class="garland"></div>
   <div class="header-left">
-   <div class="header-logo"><svg><use href="#shield"/></svg><h1><span>Fly</span>Quiry</h1></div>
+   <div class="header-logo"><div class="shield-wrap"><svg><use href="#shield"/></svg><svg class="hat"><use href="#xmas-hat"/></svg></div><h1><span>Fly</span>Quiry</h1></div>
    <span class="header-title">Безопасный поиск</span>
   </div>
   <div class="header-right">
@@ -239,7 +324,7 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
    <button class="btn-small danger" id="logoutBtn" title="Выйти"><svg class="icon"><use href="#logout-icon"/></svg><span>Выйти</span></button>
   </div>
  </div>
- <div class="mobile-logo"><svg><use href="#shield"/></svg><h1><span>Fly</span>Quiry</h1></div>
+ <div class="mobile-logo"><div class="shield-wrap"><svg><use href="#shield"/></svg><svg class="hat"><use href="#xmas-hat"/></svg></div><h1><span>Fly</span>Quiry</h1></div>
  <div class="search-wrapper container">
   <div class="search-box">
    <input type="text" id="searchInput" placeholder="Введите запрос...">
@@ -247,15 +332,55 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
   </div>
  </div>
  <div class="info-bar" id="infoBar">
-  <div class="info-card"><svg class="icon"><use href="#clock-icon"/></svg><div><div class="info-val" id="clockTime">--:--</div><div class="info-lbl" id="clockDate">—</div></div></div>
-  <div class="info-card"><svg class="icon"><use href="#weather-icon"/></svg><div><div class="info-val" id="weatherVal">—</div><div class="info-lbl" id="weatherLbl">погода</div></div></div>
-  <div class="info-card news"><svg class="icon"><use href="#news-icon"/></svg><div><div class="info-val" id="newsVal">—</div><div class="info-lbl" id="newsLbl">новости</div></div></div>
+  <div class="info-card" id="clockCard" onclick="openClockModal()"><svg class="icon"><use href="#clock-icon"/></svg><div><div class="info-val" id="clockTime">--:--</div><div class="info-lbl" id="clockDate">—</div></div></div>
+  <div class="info-card" id="weatherCard" onclick="openWeatherModal()"><svg class="icon" id="weatherIcon"><use href="#w-cloud"/></svg><div><div class="info-val" id="weatherVal">—</div><div class="info-lbl" id="weatherLbl">погода</div></div></div>
+ </div>
+ <div class="news-section">
+  <h3><svg class="icon"><use href="#news-icon"/></svg> Новости за последние 24 часа</h3>
+  <div class="news-list" id="newsList"><div class="news-empty">Загрузка новостей...</div></div>
  </div>
  <div class="search-result" id="searchResult"></div>
  <div class="results-list" id="resultsList"></div>
  <footer class="footer">FlyQuiry — безопасный метапоиск. Источники: <a href="#">Яндекс</a>, <a href="#">Wikipedia</a>.</footer>
 </div>
 
+<!-- Модалка погоды -->
+<div class="modal-overlay widget-modal" id="weatherModal">
+ <div class="modal-box">
+  <button class="close-btn" onclick="$('#weatherModal').classList.remove('show')">✕</button>
+  <h2><svg class="icon-lg"><use href="#weather-icon" style="display:none"/></svg> Настройки погоды</h2>
+  <div class="current" id="weatherCurrent">Текущий город: —</div>
+  <div class="field">
+   <label>Город</label>
+   <input type="text" id="weatherCity" placeholder="Например: Москва">
+   <div class="hint">Введите название города для отображения погоды</div>
+  </div>
+  <div class="actions">
+   <button class="btn-cancel" onclick="$('#weatherModal').classList.remove('show')">Отмена</button>
+   <button class="btn-save" onclick="saveWeatherCity()">Сохранить</button>
+  </div>
+ </div>
+</div>
+
+<!-- Модалка часов -->
+<div class="modal-overlay widget-modal" id="clockModal">
+ <div class="modal-box">
+  <button class="close-btn" onclick="$('#clockModal').classList.remove('show')">✕</button>
+  <h2>Настройки времени</h2>
+  <div class="current" id="clockCurrent">Текущий часовой пояс: —</div>
+  <div class="field">
+   <label>Часовой пояс</label>
+   <select id="clockTimezone"></select>
+   <div class="hint">Выберите ваш часовой пояс для корректного отображения времени</div>
+  </div>
+  <div class="actions">
+   <button class="btn-cancel" onclick="$('#clockModal').classList.remove('show')">Отмена</button>
+   <button class="btn-save" onclick="saveClockTimezone()">Сохранить</button>
+  </div>
+ </div>
+</div>
+
+<!-- Модалка инструкции -->
 <div class="modal-overlay" id="helpModal">
  <div class="modal-box">
   <button class="close-btn" onclick="$('#helpModal').classList.remove('show')">✕</button>
@@ -270,60 +395,56 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
    <li>Пароли хранятся в Firebase Auth (шифрование Google).</li>
    <li>Чёрный/белый список и режим синхронизируются между устройствами.</li>
   </ul>
-  <h3><svg class="icon"><use href="#search-icon"/></svg> Сделать поиском по умолчанию</h3>
-  <p>В Яндекс.Браузере: откройте FlyQuiry → иконка лупы в адресной строке → «Добавить FlyQuiry» → в настройках выберите его как поисковик по умолчанию.</p>
   <div class="modal-actions"><button class="btn-primary" onclick="$('#helpModal').classList.remove('show')">Понятно</button></div>
+ </div>
+</div>
+
+<!-- Новогоднее поздравление -->
+<div class="modal-overlay xmas-greet-modal" id="xmasGreetModal">
+ <div class="modal-box">
+  <h2>🎄 С Новым годом! 🎄</h2>
+  <div class="greet-text" id="xmasGreetText"></div>
+  <button class="btn-xmas" onclick="closeXmasGreet()">Спасибо, вас тоже с Новым годом!</button>
  </div>
 </div>
 
 <div id="adminPanel">
  <button class="close-btn" id="closeAdmin">✕</button>
  <h2>Настройки профиля</h2>
- <div id="demoBanner" class="demo-banner" style="display:none"><svg class="icon"><use href="#warn-icon"/></svg> Демо-режим: настройки и смена DNS только для просмотра. Зарегистрируйтесь для полного доступа.</div>
-
+ <div id="demoBanner" class="demo-banner" style="display:none"><svg class="icon"><use href="#warn-icon"/></svg> Демо-режим: настройки только для просмотра.</div>
  <div class="admin-section">
   <h3><svg class="icon"><use href="#dns-icon"/></svg> Режим фильтрации</h3>
-  <p class="subtitle">Определяет, какие сайты блокируются в выдаче FlyQuiry. Смена — только после пароля.</p>
+  <p class="subtitle">Смена — только после пароля.</p>
   <div class="dns-tabs" id="dnsTabs">
-   <label data-mode="base"><input type="radio" name="dnsMode" value="base"><svg class="icon"><use href="#dns-icon"/></svg><span>Базовый</span></label>
-   <label data-mode="safe"><input type="radio" name="dnsMode" value="safe"><svg class="icon"><use href="#shield"/></svg><span>Безопасный</span></label>
-   <label data-mode="family"><input type="radio" name="dnsMode" value="family"><svg class="icon"><use href="#family-icon"/></svg><span>Семейный</span></label>
+   <label data-mode="base"><input type="radio" name="dnsMode" value="base"><span>Базовый</span></label>
+   <label data-mode="safe"><input type="radio" name="dnsMode" value="safe"><span>Безопасный</span></label>
+   <label data-mode="family"><input type="radio" name="dnsMode" value="family"><span>Семейный</span></label>
   </div>
   <div class="dns-info" id="dnsInfo"></div>
-  <div class="pwd-row">
-   <input type="password" id="dnsPwd" placeholder="Пароль аккаунта для смены режима">
-   <button id="dnsApplyBtn">Применить</button>
-  </div>
+  <div class="pwd-row"><input type="password" id="dnsPwd" placeholder="Пароль аккаунта"><button id="dnsApplyBtn">Применить</button></div>
  </div>
-
  <div class="admin-section">
-  <h3><svg class="icon"><use href="#shield"/></svg> Разрешающий список (Белый список)</h3>
-  <p class="subtitle">Доступ <b class="ok">разрешён</b> независимо от категорий</p>
-  <p class="subtitle" id="whitelistCount">Вы можете добавить ещё 20 записей</p>
-  <div class="form-row"><input type="text" id="addWhite" placeholder="Введите домен"><input type="text" placeholder="Комментарий"><button id="addWhiteBtn"><svg class="icon icon-sm"><use href="#export-icon"/></svg> Добавить</button></div>
+  <h3><svg class="icon"><use href="#shield"/></svg> Белый список</h3>
+  <p class="subtitle" id="whitelistCount">Ещё 20 записей</p>
+  <div class="form-row"><input type="text" id="addWhite" placeholder="Домен"><button id="addWhiteBtn">Добавить</button></div>
   <div class="site-list" id="whitelist"><div class="empty-list">Список пуст</div></div>
  </div>
-
  <div class="admin-section">
-  <h3><svg class="icon"><use href="#warn-icon"/></svg> Запрещающий список (Чёрный список)</h3>
-  <p class="subtitle">Доступ <b>запрещён</b> независимо от категорий</p>
-  <p class="subtitle" id="blacklistCount">Вы можете добавить ещё 20 записей</p>
-  <div class="form-row"><input type="text" id="addBlack" placeholder="Введите домен"><input type="text" placeholder="Комментарий"><button id="addBlackBtn"><svg class="icon icon-sm"><use href="#export-icon"/></svg> Добавить</button></div>
+  <h3><svg class="icon"><use href="#warn-icon"/></svg> Чёрный список</h3>
+  <p class="subtitle" id="blacklistCount">Ещё 20 записей</p>
+  <div class="form-row"><input type="text" id="addBlack" placeholder="Домен"><button id="addBlackBtn">Добавить</button></div>
   <div class="site-list" id="blacklist"><div class="empty-list">Список пуст</div></div>
  </div>
-
  <div class="admin-section" id="familySection" style="display:none">
   <h3><svg class="icon"><use href="#family-icon"/></svg> Управление группой</h3>
-  <div class="form-row"><input type="email" id="addMember" placeholder="Email участника"><button id="addMemberBtn"><svg class="icon icon-sm"><use href="#export-icon"/></svg> Пригласить</button></div>
+  <div class="form-row"><input type="email" id="addMember" placeholder="Email"><button id="addMemberBtn">Пригласить</button></div>
   <div class="site-list" id="members"><div class="empty-list">Список пуст</div></div>
  </div>
-
  <div class="admin-section">
-  <h3><svg class="icon"><use href="#export-icon"/></svg> Синхронизация между устройствами</h3>
-  <p class="subtitle">Firebase синхронизирует автоматически при входе. Также можно экспортировать/импортировать вручную.</p>
+  <h3><svg class="icon"><use href="#export-icon"/></svg> Синхронизация</h3>
   <div class="sync-row">
-   <button id="exportBtn"><svg class="icon"><use href="#export-icon"/></svg> Экспорт настроек</button>
-   <button id="importBtn"><svg class="icon"><use href="#import-icon"/></svg> Импорт настроек</button>
+   <button id="exportBtn"><svg class="icon"><use href="#export-icon"/></svg> Экспорт</button>
+   <button id="importBtn"><svg class="icon"><use href="#import-icon"/></svg> Импорт</button>
    <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
  </div>
@@ -335,544 +456,652 @@ body{background:#f5f7fa;color:#333;min-height:100vh;-webkit-text-size-adjust:100
 const FUNCTION_URL = "https://functions.yandexcloud.net/d4eq3dcme4k4ld58llsd";
 const DEMO_LIMIT = 3;
 
-// Заполни доменами из своего рабочего файла (я не печатаю их, чтобы не словить фильтр)
-const DEFAULT_BLACKLIST = ['pornhub.com', 'xvideos.com', 'xnxx.com', '1xbet.com', 'fonbet.ru', 'winline.ru', 'darknet.com', 'onion.link'];
-const DNS_SAFE = ['1xbet.com', 'fonbet.ru', 'winline.ru', 'darknet.com', 'onion.link'];
-const DNS_FAMILY_EXTRA = ['pornhub.com', 'xvideos.com', 'xnxx.com'];
+const DEFAULT_BLACKLIST = [];
+const DNS_SAFE = [];
+const DNS_FAMILY_EXTRA = [];
 
-// Категории для фильтрации (заполни доменами)
 const CATEGORIES = {
-  // Контент для взрослых — скопируй из своего DEFAULT_BLACKLIST:
-  // pornhub.com, xvideos.com, xnxx.com и т.д.
-  adult:    ['pornhub.com', 'xvideos.com', 'xnxx.com'],
-
-  // Казино и ставки — скопируй из своего DEFAULT_BLACKLIST:
-  // 1xbet.com, fonbet.ru, winline.ru и т.д.
-  gambling: ['1xbet.com', 'fonbet.ru', 'winline.ru', 'darknet.com', 'onion.link'],
-
-  // Соцсети и мессенджеры
-  social:   ['vk.com','vk.ru','ok.ru','instagram.com','facebook.com',
-             'twitter.com','x.com','tiktok.com','telegram.org','telegram.me',
-             'whatsapp.com','viber.com','snapchat.com','linkedin.com',
-             'pinterest.com','reddit.com','tumblr.com','weibo.com'],
-
-  // Видеохостинги и стриминг
-  video:    ['youtube.com','youtu.be','rutube.ru','kinopoisk.ru','ivi.ru',
-             'okko.tv','more.tv','wink.ru','start.ru','premier.one',
-             'twitch.tv','dzen.ru','smotrim.ru','kodik.info','hdrezka.me'],
-
-  // Игры и развлечения
-  games:    ['steampowered.com','store.steampowered.com','steamcommunity.com',
-             'epicgames.com','unrealengine.com','roblox.com','roblox.com',
-             'discord.com','discord.gg','playstation.com','xbox.com',
-             'ea.com','ubisoft.com','gog.com','itch.io','gamejolt.com'],
-
-  // Маркетплейсы и покупки
-  shopping: ['wildberries.ru','ozon.ru','aliexpress.ru','aliexpress.com',
-             'market.yandex.ru','beru.ru','sbermegamarket.ru','kaspi.kz',
-             'avito.ru','youla.ru','joom.com','lamoda.ru','sportmaster.ru'],
-
-  // Вредоносные, фишинг, даркнет — скопируй из своего DEFAULT_BLACKLIST:
-  // darknet.com, onion.link и т.д.
-  malicious:[]
+  adult:[], gambling:[], malicious:[],
+  social:['vk.com','vk.ru','ok.ru','instagram.com','facebook.com','twitter.com','x.com','tiktok.com','telegram.org','telegram.me','whatsapp.com','viber.com','snapchat.com','linkedin.com','pinterest.com','reddit.com'],
+  video:['youtube.com','youtu.be','rutube.ru','kinopoisk.ru','ivi.ru','okko.tv','more.tv','wink.ru','twitch.tv','dzen.ru'],
+  games:['steampowered.com','store.steampowered.com','steamcommunity.com','epicgames.com','roblox.com','discord.com','discord.gg','playstation.com','xbox.com','ea.com','ubisoft.com','gog.com'],
+  shopping:['wildberries.ru','ozon.ru','aliexpress.ru','aliexpress.com','market.yandex.ru','beru.ru','avito.ru','lamoda.ru']
 };
 const MODE_CATEGORIES = {
-  personal: [],
-  family:   ['adult','gambling','malicious'],
-  school:   ['adult','gambling','malicious','social','games','video']
+  personal:[],
+  family:['adult','gambling','malicious'],
+  school:['adult','gambling','malicious','social','games','video']
 };
 
 const DNS_INFO = {
- base:   { label: 'Базовый',  ips: ['77.88.8.8','77.88.8.1'], doh: 'common.dot.dns.yandex.net', dot: 'common.dot.dns.yandex.net:853' },
- safe:   { label: 'Безопасный', ips: ['77.88.8.88','77.88.8.2'], doh: 'safe.dot.dns.yandex.net',  dot: 'safe.dot.dns.yandex.net:853' },
- family: { label: 'Семейный',  ips: ['77.88.8.7','77.88.8.3'],  doh: 'family.dot.dns.yandex.net', dot: 'family.dot.dns.yandex.net:853' }
+ base:{label:'Базовый',ips:['77.88.8.8','77.88.8.1'],doh:'common.dot.dns.yandex.net',dot:'common.dot.dns.yandex.net:853'},
+ safe:{label:'Безопасный',ips:['77.88.8.88','77.88.8.2'],doh:'safe.dot.dns.yandex.net',dot:'safe.dot.dns.yandex.net:853'},
+ family:{label:'Семейный',ips:['77.88.8.7','77.88.8.3'],doh:'family.dot.dns.yandex.net',dot:'family.dot.dns.yandex.net:853'}
 };
 
 const firebaseConfig = {
- apiKey: "AIzaSyB4u4xtruJbFGjvs327v9ig6txvYhJqYzU",
- authDomain: "flyquiry-91564.firebaseapp.com",
- projectId: "flyquiry-91564",
- storageBucket: "flyquiry-91564.firebasestorage.app",
- messagingSenderId: "700991256254",
- appId: "1:700991256254:web:0c9a7ef5393dbe2b2b90ef",
- databaseURL: "https://flyquiry-91564-default-rtdb.europe-west1.firebasedatabase.app"
+ apiKey:"AIzaSyB4u4xtruJbFGjvs327v9ig6txvYhJqYzU",
+ authDomain:"flyquiry-91564.firebaseapp.com",
+ projectId:"flyquiry-91564",
+ storageBucket:"flyquiry-91564.firebasestorage.app",
+ messagingSenderId:"700991256254",
+ appId:"1:700991256254:web:0c9a7ef5393dbe2b2b90ef",
+ databaseURL:"https://flyquiry-91564-default-rtdb.europe-west1.firebasedatabase.app"
 };
-let fbApp, fbAuth, fbDb, fbUser = null;
-if (typeof firebase !== 'undefined' && firebaseConfig.apiKey) {
- fbApp = firebase.initializeApp(firebaseConfig);
- fbAuth = firebase.auth();
- fbDb = firebase.database();
-}
+let fbApp,fbAuth,fbDb,fbUser=null;
+if(typeof firebase!=='undefined'&&firebaseConfig.apiKey){fbApp=firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.database();}
 
-let users = JSON.parse(localStorage.getItem('flyquiry_users') || '{}');
-let session = JSON.parse(localStorage.getItem('flyquiry_session') || 'null');
-let currentUser = null;
-let demoMode = false;
-let demoCount = parseInt(localStorage.getItem('flyquiry_demo_count') || '0', 10);
-let currentSearchMode = 'base';
+let users=JSON.parse(localStorage.getItem('flyquiry_users')||'{}');
+let session=JSON.parse(localStorage.getItem('flyquiry_session')||'null');
+let currentUser=null,demoMode=false;
+let demoCount=parseInt(localStorage.getItem('flyquiry_demo_count')||'0',10);
+let currentSearchMode='base';
 
-const $ = s => document.querySelector(s);
-const showToast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); };
+const $=s=>document.querySelector(s);
+const showToast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);};
 
-let saveTimer = null;
-function saveProfile() {
- if (!currentUser) return;
- localStorage.setItem('flyquiry_users', JSON.stringify(users));
- if (!fbDb || !fbUser) return;
+let saveTimer=null;
+function saveProfile(){
+ if(!currentUser)return;
+ localStorage.setItem('flyquiry_users',JSON.stringify(users));
+ if(!fbDb||!fbUser)return;
  clearTimeout(saveTimer);
- saveTimer = setTimeout(() => {
-  fbDb.ref('users/' + fbUser.uid).set({
-   name: currentUser.name, plan: currentUser.plan, role: currentUser.role || 'owner',
-   groupId: currentUser.groupId || null, blacklist: currentUser.blacklist,
-   whitelist: currentUser.whitelist, members: currentUser.members,
-   strictMode: currentUser.strictMode, dnsMode: currentUser.dnsMode || 'base', updatedAt: Date.now()
-  }).catch(e => console.error('FB save:', e));
- }, 600);
+ saveTimer=setTimeout(()=>{
+  fbDb.ref('users/'+fbUser.uid).set({
+   name:currentUser.name,plan:currentUser.plan,role:currentUser.role||'owner',
+   groupId:currentUser.groupId||null,blacklist:currentUser.blacklist,
+   whitelist:currentUser.whitelist,members:currentUser.members,
+   strictMode:currentUser.strictMode,dnsMode:currentUser.dnsMode||'base',updatedAt:Date.now()
+  }).catch(e=>console.error('FB save:',e));
+ },600);
+}
+async function loadProfile(uid){
+ if(!fbDb)return null;
+ try{const snap=await fbDb.ref('users/'+uid).once('value');return snap.val();}
+ catch(e){console.error('FB load:',e);return null;}
 }
 
-async function loadProfile(uid) {
- if (!fbDb) return null;
- try { const snap = await fbDb.ref('users/' + uid).once('value'); return snap.val(); }
- catch (e) { console.error('FB load:', e); return null; }
-}
+const pendingQuery=new URLSearchParams(location.search).get('q');
 
-const pendingQuery = new URLSearchParams(location.search).get('q');
+let loginMode='login';
+$('#tabLogin').onclick=()=>{loginMode='login';$('#tabLogin').classList.add('active');$('#tabReg').classList.remove('active');$('#regFields').style.display='none';$('#authBtn').textContent='Войти';};
+$('#tabReg').onclick=()=>{loginMode='reg';$('#tabReg').classList.add('active');$('#tabLogin').classList.remove('active');$('#regFields').style.display='block';$('#authBtn').textContent='Создать';};
+$('#goReg').onclick=e=>{e.preventDefault();$('#tabReg').click();};
 
-let loginMode = 'login';
-$('#tabLogin').onclick = () => { loginMode='login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#regFields').style.display='none'; $('#authBtn').textContent='Войти'; };
-$('#tabReg').onclick = () => { loginMode='reg'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#regFields').style.display='block'; $('#authBtn').textContent='Создать'; };
-$('#goReg').onclick = e => { e.preventDefault(); $('#tabReg').click(); };
+$('#authBtn').onclick=async()=>{
+ const email=$('#authEmail').value.trim().toLowerCase(),pass=$('#authPass').value,err=$('#authErr');
+ err.textContent='';
+ if(!email||!pass)return err.textContent='Заполните все поля';
 
-$('#authBtn').onclick = async () => {
- const email = $('#authEmail').value.trim().toLowerCase(), pass = $('#authPass').value, err = $('#authErr');
- err.textContent = '';
- if (!email || !pass) return err.textContent = 'Заполните все поля';
-
- if (!fbAuth) {
-  if (loginMode === 'reg') {
-   const name = $('#regName').value.trim(), plan = $('#regPlan').value;
-   if (!name) return err.textContent = 'Введите имя';
-   if (!plan) return err.textContent = 'Выберите подписку';
-   if (users[email]) return err.textContent = 'Аккаунт уже существует';
-   users[email] = { name, pass, plan, role:'owner', blacklist: [...DEFAULT_BLACKLIST], whitelist: [], members: [], strictMode: false, dnsMode: 'base' };
-   localStorage.setItem('flyquiry_users', JSON.stringify(users));
-   session = email;
-  } else {
-   if (!users[email] || users[email].pass !== pass) return err.textContent = 'Неверный email или пароль';
-   session = email;
+ if(!fbAuth){
+  if(loginMode==='reg'){
+   const name=$('#regName').value.trim(),plan=$('#regPlan').value;
+   if(!name)return err.textContent='Введите имя';
+   if(!plan)return err.textContent='Выберите подписку';
+   if(users[email])return err.textContent='Аккаунт уже существует';
+   users[email]={name,pass,plan,role:'owner',blacklist:[...DEFAULT_BLACKLIST],whitelist:[],members:[],strictMode:false,dnsMode:'base'};
+   localStorage.setItem('flyquiry_users',JSON.stringify(users));
+   session=email;
+  }else{
+   if(!users[email]||users[email].pass!==pass)return err.textContent='Неверный email или пароль';
+   session=email;
   }
-  demoMode = false;
-  localStorage.setItem('flyquiry_session', JSON.stringify(session));
+  demoMode=false;
+  localStorage.setItem('flyquiry_session',JSON.stringify(session));
   enterApp();
   return;
  }
 
- try {
-  if (loginMode === 'reg') {
-   const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
-   fbUser = cred.user;
-   const name = $('#regName').value.trim(), plan = $('#regPlan').value;
-   if (!name || !plan) { await fbUser.delete(); fbUser = null; return err.textContent = 'Введите имя и подписку'; }
-   currentUser = { name, plan, role:'owner', blacklist: [...DEFAULT_BLACKLIST], whitelist: [], members: [], strictMode: false, dnsMode: 'base' };
-   await fbDb.ref('users/' + fbUser.uid).set({ ...currentUser, email, updatedAt: Date.now() });
-  } else {
-   const cred = await fbAuth.signInWithEmailAndPassword(email, pass);
-   fbUser = cred.user;
-   const cloud = await loadProfile(fbUser.uid);
-   if (cloud) {
-    currentUser = { name: cloud.name, plan: cloud.plan, role: cloud.role || 'owner', groupId: cloud.groupId || null,
-     blacklist: cloud.blacklist || [...DEFAULT_BLACKLIST], whitelist: cloud.whitelist || [],
-     members: cloud.members || [], strictMode: !!cloud.strictMode, dnsMode: cloud.dnsMode || 'base' };
-   } else {
-    currentUser = { name: email.split('@')[0], plan: 'personal', role:'owner', blacklist: [...DEFAULT_BLACKLIST], whitelist: [], members: [], strictMode: false, dnsMode: 'base' };
-    await fbDb.ref('users/' + fbUser.uid).set({ ...currentUser, email, updatedAt: Date.now() });
+ try{
+  if(loginMode==='reg'){
+   const cred=await fbAuth.createUserWithEmailAndPassword(email,pass);
+   fbUser=cred.user;
+   const name=$('#regName').value.trim(),plan=$('#regPlan').value;
+   if(!name||!plan){await fbUser.delete();fbUser=null;return err.textContent='Введите имя и подписку';}
+   currentUser={name,plan,role:'owner',blacklist:[...DEFAULT_BLACKLIST],whitelist:[],members:[],strictMode:false,dnsMode:'base'};
+   await fbDb.ref('users/'+fbUser.uid).set({...currentUser,email,updatedAt:Date.now()});
+  }else{
+   const cred=await fbAuth.signInWithEmailAndPassword(email,pass);
+   fbUser=cred.user;
+   const cloud=await loadProfile(fbUser.uid);
+   if(cloud){
+    currentUser={name:cloud.name,plan:cloud.plan,role:cloud.role||'owner',groupId:cloud.groupId||null,
+     blacklist:cloud.blacklist||[...DEFAULT_BLACKLIST],whitelist:cloud.whitelist||[],
+     members:cloud.members||[],strictMode:!!cloud.strictMode,dnsMode:cloud.dnsMode||'base'};
+   }else{
+    currentUser={name:email.split('@')[0],plan:'personal',role:'owner',blacklist:[...DEFAULT_BLACKLIST],whitelist:[],members:[],strictMode:false,dnsMode:'base'};
+    await fbDb.ref('users/'+fbUser.uid).set({...currentUser,email,updatedAt:Date.now()});
    }
   }
-  session = email;
-  demoMode = false;
-  localStorage.setItem('flyquiry_session', JSON.stringify(session));
+  session=email;
+  demoMode=false;
+  localStorage.setItem('flyquiry_session',JSON.stringify(session));
   enterApp();
- } catch (e) {
-  err.textContent = (e.code || 'error') + ': ' + (e.message || 'неизвестная ошибка');
+ }catch(e){
+  err.textContent=(e.code||'error')+': '+(e.message||'неизвестная ошибка');
  }
 };
 
-$('#googleBtn').onclick = async () => {
- if (!fbAuth) return showToast('Firebase не настроен');
- try {
-  const provider = new firebase.auth.GoogleAuthProvider();
-  const cred = await fbAuth.signInWithPopup(provider);
-  fbUser = cred.user;
-  const cloud = await loadProfile(fbUser.uid);
-  if (cloud) {
-   currentUser = { name: cloud.name, plan: cloud.plan, role: cloud.role || 'owner', groupId: cloud.groupId || null,
-    blacklist: cloud.blacklist || [...DEFAULT_BLACKLIST], whitelist: cloud.whitelist || [],
-    members: cloud.members || [], strictMode: !!cloud.strictMode, dnsMode: cloud.dnsMode || 'base' };
-  } else {
-   currentUser = { name: fbUser.displayName || fbUser.email.split('@')[0], plan: 'personal', role:'owner', blacklist: [...DEFAULT_BLACKLIST], whitelist: [], members: [], strictMode: false, dnsMode: 'base' };
-   await fbDb.ref('users/' + fbUser.uid).set({ ...currentUser, email: fbUser.email, updatedAt: Date.now() });
+$('#googleBtn').onclick=async()=>{
+ if(!fbAuth)return showToast('Firebase не настроен');
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  const cred=await fbAuth.signInWithPopup(provider);
+  fbUser=cred.user;
+  const cloud=await loadProfile(fbUser.uid);
+  if(cloud){
+   currentUser={name:cloud.name,plan:cloud.plan,role:cloud.role||'owner',groupId:cloud.groupId||null,
+    blacklist:cloud.blacklist||[...DEFAULT_BLACKLIST],whitelist:cloud.whitelist||[],
+    members:cloud.members||[],strictMode:!!cloud.strictMode,dnsMode:cloud.dnsMode||'base'};
+  }else{
+   // Берём имя из displayName, если нет — из email (часть до @), если и это пусто — "Пользователь"
+   let name=fbUser.displayName;
+   if(!name||name.includes('@')){
+    const emailPart=fbUser.email?fbUser.email.split('@')[0]:null;
+    name=emailPart||(fbUser.email?'Пользователь':'Пользователь');
+   }
+   currentUser={name,plan:'personal',role:'owner',blacklist:[...DEFAULT_BLACKLIST],whitelist:[],members:[],strictMode:false,dnsMode:'base'};
+   await fbDb.ref('users/'+fbUser.uid).set({...currentUser,email:fbUser.email,updatedAt:Date.now()});
   }
-  session = fbUser.email;
-  demoMode = false;
-  localStorage.setItem('flyquiry_session', JSON.stringify(session));
+  session=fbUser.email;
+  demoMode=false;
+  localStorage.setItem('flyquiry_session',JSON.stringify(session));
   enterApp();
- } catch (e) {
-  $('#authErr').textContent = 'Google: ' + (e.message || 'ошибка входа');
+ }catch(e){
+  $('#authErr').textContent='Google: '+(e.message||'ошибка входа');
  }
 };
 
-$('#demoBtn').onclick = () => {
- if (demoCount >= DEMO_LIMIT) { showToast('Демо-лимит исчерпан (' + DEMO_LIMIT + ' запросов). Зарегистрируйтесь.'); return; }
- demoMode = true;
- session = 'demo@flyquiry.local';
- currentUser = { name: 'Демо-пользователь', plan: 'personal', role:'owner', blacklist: [...DEFAULT_BLACKLIST], whitelist: [], members: [], strictMode: false, dnsMode: 'base' };
- $('#auth').style.display = 'none';
- $('#searchPage').style.display = 'block';
- $('#userBadge').innerHTML = '<span>Демо</span>';
- $('#adminBtn').disabled = true;
- $('#demoBanner').style.display = 'flex';
- $('#searchResult').innerHTML = '<div class="demo-notice"><svg class="icon"><use href="#info-icon"/></svg> Демо-режим: осталось <b>' + (DEMO_LIMIT - demoCount) + '</b> запросов. Зарегистрируйтесь для полного доступа.</div>';
- if (pendingQuery) { $('#searchInput').value = pendingQuery; currentSearchMode = 'base'; doSearch(); }
+$('#demoBtn').onclick=()=>{
+ if(demoCount>=DEMO_LIMIT){showToast('Демо-лимит исчерпан ('+DEMO_LIMIT+' запросов).');return;}
+ demoMode=true;
+ session='demo@flyquiry.local';
+ currentUser={name:'Демо-пользователь',plan:'personal',role:'owner',blacklist:[...DEFAULT_BLACKLIST],whitelist:[],members:[],strictMode:false,dnsMode:'base'};
+ $('#auth').style.display='none';
+ $('#searchPage').style.display='block';
+ $('#userBadge').innerHTML='<span>Демо</span>';
+ $('#adminBtn').disabled=true;
+ $('#demoBanner').style.display='flex';
+ $('#searchResult').innerHTML='<div class="demo-notice"><svg class="icon"><use href="#info-icon"/></svg> Демо: осталось <b>'+(DEMO_LIMIT-demoCount)+'</b> запросов.</div>';
+ if(pendingQuery){$('#searchInput').value=pendingQuery;currentSearchMode='base';doSearch();}
 };
 
-function enterApp() {
- if (!currentUser) return;
- $('#auth').style.display = 'none';
- $('#searchPage').style.display = 'block';
- const planLabels = { family: 'Семейный', school: 'Школьный/ВУЗ', personal: 'Личный' };
- const label = planLabels[currentUser.plan] || 'Личный';
- $('#userBadge').innerHTML = '<span>' + label + '</span>';
- if (currentUser.plan === 'family' || currentUser.plan === 'school') $('#familySection').style.display = 'block';
- renderBlacklist(); renderWhitelist(); renderMembers(); renderDns();
- showGreeting();
- if (pendingQuery) { $('#searchInput').value = pendingQuery; currentSearchMode = currentUser.dnsMode || 'base'; doSearch(); }
+// ===== ИСПРАВЛЕНИЕ: нормализация имени =====
+function normalizeName(name){
+ if(!name)return'Пользователь';
+ // Если имя похоже на email (содержит @ или слишком длинное без пробелов) — берём часть до @ или "Пользователь"
+ if(name.includes('@'))return name.split('@')[0]||'Пользователь';
+ if(name.length>30)return'Пользователь';
+ return name;
 }
 
-if (fbAuth) {
- fbAuth.onAuthStateChanged(async (u) => {
-  if (u && !currentUser) {
-   fbUser = u;
-   const cloud = await loadProfile(u.uid);
-   if (cloud) {
-    currentUser = { name: cloud.name, plan: cloud.plan, role: cloud.role || 'owner', groupId: cloud.groupId || null,
-     blacklist: cloud.blacklist || [...DEFAULT_BLACKLIST], whitelist: cloud.whitelist || [],
-     members: cloud.members || [], strictMode: !!cloud.strictMode, dnsMode: cloud.dnsMode || 'base' };
-    session = u.email;
-    localStorage.setItem('flyquiry_session', JSON.stringify(session));
+function enterApp(){
+ if(!currentUser)return;
+ currentUser.name=normalizeName(currentUser.name);
+ $('#auth').style.display='none';
+ $('#searchPage').style.display='block';
+ const planLabels={family:'Семейный',school:'Школьный/ВУЗ',personal:'Личный'};
+ const label=planLabels[currentUser.plan]||'Личный';
+ $('#userBadge').innerHTML='<span>'+label+'</span>';
+ if(currentUser.plan==='family'||currentUser.plan==='school')$('#familySection').style.display='block';
+ renderBlacklist();renderWhitelist();renderMembers();renderDns();
+ showGreeting();
+ if(pendingQuery){$('#searchInput').value=pendingQuery;currentSearchMode=currentUser.dnsMode||'base';doSearch();}
+}
+
+if(fbAuth){
+ fbAuth.onAuthStateChanged(async(u)=>{
+  if(u&&!currentUser){
+   fbUser=u;
+   const cloud=await loadProfile(u.uid);
+   if(cloud){
+    currentUser={name:cloud.name,plan:cloud.plan,role:cloud.role||'owner',groupId:cloud.groupId||null,
+     blacklist:cloud.blacklist||[...DEFAULT_BLACKLIST],whitelist:cloud.whitelist||[],
+     members:cloud.members||[],strictMode:!!cloud.strictMode,dnsMode:cloud.dnsMode||'base'};
+    session=u.email;
+    localStorage.setItem('flyquiry_session',JSON.stringify(session));
     enterApp();
    }
   }
  });
-} else if (session && users[session]) {
- currentUser = users[session];
+}else if(session&&users[session]){
+ currentUser=users[session];
  enterApp();
 }
 
-$('#searchBtn').onclick = doSearch;
-$('#searchInput').onkeypress = e => { if (e.key === 'Enter') doSearch(); };
+$('#searchBtn').onclick=doSearch;
+$('#searchInput').onkeypress=e=>{if(e.key==='Enter')doSearch();};
 
-async function doSearch() {
- const q = $('#searchInput').value.trim();
- if (!q) return;
+async function doSearch(){
+ const q=$('#searchInput').value.trim();
+ if(!q)return;
 
- if (demoMode) {
+ if(demoMode){
   demoCount++;
-  localStorage.setItem('flyquiry_demo_count', demoCount);
-  if (demoCount > DEMO_LIMIT) {
-   $('#searchResult').innerHTML = '<div class="demo-notice"><svg class="icon"><use href="#warn-icon"/></svg> Демо-лимит исчерпан. Вы сделали ' + DEMO_LIMIT + ' запросов. <a href="#" onclick="location.reload();return false;">Зарегистрируйтесь</a> для полного доступа.</div>';
-   $('#resultsList').innerHTML = '';
+  localStorage.setItem('flyquiry_demo_count',demoCount);
+  if(demoCount>DEMO_LIMIT){
+   $('#searchResult').innerHTML='<div class="demo-notice"><svg class="icon"><use href="#warn-icon"/></svg> Демо-лимит исчерпан.</div>';
+   $('#resultsList').innerHTML='';
    return;
   }
  }
 
- const eq = encodeURIComponent(q);
- $('#searchResult').innerHTML = 'По запросу: «<b>' + q + '</b>» ищем...';
- $('#resultsList').innerHTML = '';
+ const eq=encodeURIComponent(q);
+ $('#searchResult').innerHTML='По запросу: «<b>'+q+'</b>» ищем...';
+ $('#resultsList').innerHTML='';
 
- let all = [];
- currentSearchMode = currentUser.dnsMode || 'base';
+ let all=[];
+ currentSearchMode=currentUser.dnsMode||'base';
 
- try {
-  const res = await fetch(FUNCTION_URL + '?q=' + eq + '&mode=' + currentSearchMode);
-  const data = await res.json();
-  if (data.results && Array.isArray(data.results)) {
-   all = all.concat(data.results);
-  } else if (data.error) {
-   console.error('Yandex:', data.error);
-  }
- } catch (e) { console.error('Yandex fetch:', e); }
+ try{
+  const res=await fetch(FUNCTION_URL+'?q='+eq+'&mode='+currentSearchMode);
+  const data=await res.json();
+  if(data.results&&Array.isArray(data.results))all=all.concat(data.results);
+ }catch(e){console.error('Yandex fetch:',e);}
 
- try {
-  const res = await fetch('https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + eq + '&srlimit=8&srprop=snippet&origin=*&format=json');
-  const d = await res.json();
-  const wiki = (d.query && d.query.search) ? d.query.search : [];
-  all = all.concat(wiki.map(r => ({
-   title: r.title,
-   url: 'https://ru.wikipedia.org/?curid=' + r.pageid,
-   desc: r.snippet.replace(/<[^>]*>/g, '') + '...',
-   source: 'wiki'
-  })));
- } catch (e) { console.error('Wiki:', e); }
+ try{
+  const res=await fetch('https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch='+eq+'&srlimit=8&srprop=snippet&origin=*&format=json');
+  const d=await res.json();
+  const wiki=(d.query&&d.query.search)?d.query.search:[];
+  all=all.concat(wiki.map(r=>({title:r.title,url:'https://ru.wikipedia.org/?curid='+r.pageid,desc:r.snippet.replace(/<[^>]*>/g,'')+'...',source:'wiki'})));
+ }catch(e){console.error('Wiki:',e);}
 
- const seen = new Set();
- all = all.filter(r => {
-  const u = r.url.replace(/\/+$/, '').toLowerCase();
-  if (seen.has(u)) return false;
-  seen.add(u); return true;
- });
+ const seen=new Set();
+ all=all.filter(r=>{const u=r.url.replace(/\/+$/,'').toLowerCase();if(seen.has(u))return false;seen.add(u);return true;});
 
- if (!all.length) {
-  const modeLabels = { base: 'Базовый', safe: 'Безопасный', family: 'Семейный' };
-  const isFiltered = currentSearchMode !== 'base';
-  let msg = 'По запросу: «<b>' + q + '</b>» не найдено результатов.';
-  if (isFiltered) {
-   msg += '<div class="demo-notice" style="margin-top:12px"><svg class="icon"><use href="#shield"/></svg> В режиме <b>' + modeLabels[currentSearchMode] + '</b> некоторые результаты могут быть отфильтрованы. Попробуйте <b>Базовый</b> режим в настройках, если ищете что-то специфичное.</div>';
-  }
-  $('#searchResult').innerHTML = msg;
+ if(!all.length){
+  const modeLabels={base:'Базовый',safe:'Безопасный',family:'Семейный'};
+  const isFiltered=currentSearchMode!=='base';
+  let msg='По запросу: «<b>'+q+'</b>» не найдено результатов.';
+  if(isFiltered)msg+='<div class="demo-notice" style="margin-top:12px"><svg class="icon"><use href="#shield"/></svg> В режиме <b>'+modeLabels[currentSearchMode]+'</b> результаты могут быть отфильтрованы.</div>';
+  $('#searchResult').innerHTML=msg;
   return;
  }
 
- $('#searchResult').innerHTML = 'Найдено: <b>' + all.length + '</b> по запросу «<b>' + q + '</b>»';
- $('#resultsList').innerHTML = all.map(r => {
-  let host = 'unknown';
-  try { host = new URL(r.url).hostname; } catch (e) {}
-  const blocked = isSiteBlocked(host);
-  const badge = r.source === 'yandex' ? '<span class="source source-yandex"><svg class="icon icon-sm"><use href="#search-icon"/></svg> Яндекс</span>' : '<span class="source source-wiki"><svg class="icon icon-sm"><use href="#book-icon"/></svg> Wikipedia</span>';
-  return '<div class="result-item ' + (blocked ? 'blocked' : '') + ' ' + (r.source === 'wiki' ? 'wiki' : '') + '">' +
-   '<a href="#" onclick="handleLinkClick(\'' + host.replace(/'/g,"\\'") + '\',\'' + r.url.replace(/'/g,"\\'") + '\');return false;">' + r.title + badge + '</a>' +
-   '<div class="url">' + host + '</div><div class="desc">' + r.desc + '</div></div>';
+ $('#searchResult').innerHTML='Найдено: <b>'+all.length+'</b> по запросу «<b>'+q+'</b>»';
+ $('#resultsList').innerHTML=all.map(r=>{
+  let host='unknown';
+  try{host=new URL(r.url).hostname;}catch(e){}
+  const blocked=isSiteBlocked(host);
+  const badge=r.source==='yandex'?'<span class="source source-yandex">Яндекс</span>':'<span class="source source-wiki">Wikipedia</span>';
+  return'<div class="result-item '+(blocked?'blocked':'')+' '+(r.source==='wiki'?'wiki':'')+'"><a href="#" onclick="handleLinkClick(\''+host.replace(/'/g,"\\'")+'\',\''+r.url.replace(/'/g,"\\'")+'\');return false;">'+r.title+badge+'</a><div class="url">'+host+'</div><div class="desc">'+r.desc+'</div></div>';
  }).join('');
 }
 
-function activeCategories() {
- const plan = currentUser.plan || 'personal';
- const role = currentUser.role || 'owner';
- if (plan === 'personal') return MODE_CATEGORIES.personal;
- if (role === 'owner' || role === 'admin' || role === 'adult') return MODE_CATEGORIES.family;
- return MODE_CATEGORIES[plan] || MODE_CATEGORIES.family;
+function activeCategories(){
+ const plan=currentUser.plan||'personal';
+ const role=currentUser.role||'owner';
+ if(plan==='personal')return MODE_CATEGORIES.personal;
+ if(role==='owner'||role==='admin'||role==='adult')return MODE_CATEGORIES.family;
+ return MODE_CATEGORIES[plan]||MODE_CATEGORIES.family;
 }
 
-function isSiteBlocked(url) {
- if (currentUser.strictMode && currentUser.whitelist.length) return !currentUser.whitelist.some(s => url.includes(s));
- const cats = activeCategories();
- const mode = currentUser.dnsMode || 'base';
- const extra = mode === 'family' ? DNS_SAFE.concat(DNS_FAMILY_EXTRA) : (mode === 'safe' ? DNS_SAFE : []);
- const catDomains = cats.flatMap(c => CATEGORIES[c] || []);
- return currentUser.blacklist.some(site => url.includes(site)) || extra.some(site => url.includes(site)) || catDomains.some(site => url.includes(site));
+function isSiteBlocked(url){
+ if(currentUser.strictMode&&currentUser.whitelist.length)return!currentUser.whitelist.some(s=>url.includes(s));
+ const cats=activeCategories();
+ const mode=currentUser.dnsMode||'base';
+ const extra=mode==='family'?DNS_SAFE.concat(DNS_FAMILY_EXTRA):(mode==='safe'?DNS_SAFE:[]);
+ const catDomains=cats.flatMap(c=>CATEGORIES[c]||[]);
+ return currentUser.blacklist.some(site=>url.includes(site))||extra.some(site=>url.includes(site))||catDomains.some(site=>url.includes(site));
 }
 
-function handleLinkClick(site, url) {
- if (!isSiteBlocked(site)) { logVisit(url, site, $('#searchInput').value); window.open(url, '_blank'); return; }
- $('#resultsList').innerHTML =
-  '<div class="blocked-notice">' +
-  '<h2><svg class="icon-lg"><use href="#warn-icon"/></svg> Доступ заблокирован</h2>' +
-  '<p>Сайт <b>' + site + '</b> находится в чёрном списке.</p>' +
-  '<p class="timeout"><svg class="icon"><use href="#clock-icon"/></svg> Превышено время ожидания ответа сервера.</p>' +
-  '<p style="color:#7f8c8d;font-size:13px;margin-top:12px">Переход на ресурс невозможен. Остальные сайты в выдаче работают — попробуйте другой результат.</p>' +
-  '</div>';
- $('#searchResult').innerHTML = 'Запрос «<b>' + $('#searchInput').value + '</b>» — доступ к <b>' + site + '</b> заблокирован.';
+function handleLinkClick(site,url){
+ if(!isSiteBlocked(site)){logVisit(url,site,$('#searchInput').value);window.open(url,'_blank');return;}
+ $('#resultsList').innerHTML='<div class="blocked-notice"><h2><svg class="icon-lg"><use href="#warn-icon"/></svg> Доступ заблокирован</h2><p>Сайт <b>'+site+'</b> в чёрном списке.</p><p class="timeout"><svg class="icon"><use href="#clock-icon"/></svg> Превышено время ожидания ответа сервера.</p><p style="color:#7f8c8d;font-size:13px;margin-top:12px">Переход невозможен. Попробуйте другой результат.</p></div>';
+ $('#searchResult').innerHTML='Запрос «<b>'+$('#searchInput').value+'</b>» — доступ к <b>'+site+'</b> заблокирован.';
 }
 
-function renderDns() {
- const mode = currentUser.dnsMode || 'base';
- document.querySelectorAll('#dnsTabs label').forEach(l => l.classList.toggle('active', l.dataset.mode === mode));
- document.querySelectorAll('#dnsTabs input').forEach(r => r.checked = r.value === mode);
- const info = DNS_INFO[mode];
- $('#dnsInfo').innerHTML =
-  '<div><b>Режим: ' + info.label + '</b> — влияет на блокировку в выдаче FlyQuiry.</div>' +
-  '<div class="row"><span>IPv4: <code>' + info.ips.join(' / ') + '</code></span><button onclick="copyTxt(\'' + info.ips.join(' ') + '\')">Копировать</button></div>' +
-  '<div class="row"><span>DoH: <code>' + info.doh + '</code></span><button onclick="copyTxt(\'' + info.doh + '\')">Копировать</button></div>' +
-  '<div class="row"><span>DoT: <code>' + info.dot + '</code></span><button onclick="copyTxt(\'' + info.dot + '\')">Копировать</button></div>' +
-  '<div style="margin-top:8px;color:var(--gray)">Чтобы включить сетевую фильтрацию: Chrome → Настройки → Безопасность → Protected DNS → «Свой» → вставь DoH-адрес. Android → Настройки → Сеть → Private DNS → вставь DoT-адрес. Роутер → DNS серверы → IPv4.</div>';
+function renderDns(){
+ const mode=currentUser.dnsMode||'base';
+ document.querySelectorAll('#dnsTabs label').forEach(l=>l.classList.toggle('active',l.dataset.mode===mode));
+ document.querySelectorAll('#dnsTabs input').forEach(r=>r.checked=r.value===mode);
+ const info=DNS_INFO[mode];
+ $('#dnsInfo').innerHTML='<div><b>Режим: '+info.label+'</b></div><div class="row"><span>IPv4: <code>'+info.ips.join(' / ')+'</code></span><button onclick="copyTxt(\''+info.ips.join(' ')+'\')">Копировать</button></div><div class="row"><span>DoH: <code>'+info.doh+'</code></span><button onclick="copyTxt(\''+info.doh+'\')">Копировать</button></div><div class="row"><span>DoT: <code>'+info.dot+'</code></span><button onclick="copyTxt(\''+info.dot+'\')">Копировать</button></div>';
 }
-function copyTxt(t) { navigator.clipboard.writeText(t).then(() => showToast('Скопировано')); }
+function copyTxt(t){navigator.clipboard.writeText(t).then(()=>showToast('Скопировано'));}
 
-document.querySelectorAll('#dnsTabs input').forEach(r => r.onchange = () => {
- $('#dnsApplyBtn').dataset.pending = r.value;
-});
-$('#dnsApplyBtn').onclick = () => {
- if (demoMode) return showToast('Демо: смена недоступна');
- const pending = $('#dnsApplyBtn').dataset.pending;
- if (!pending || pending === currentUser.dnsMode) return showToast('Режим не выбран');
- const pwd = $('#dnsPwd').value;
- if (fbAuth && fbUser) {
-  const cred = firebase.auth.EmailAuthProvider.credential(fbUser.email, pwd);
-  fbUser.reauthenticateWithCredential(cred).then(() => {
-   currentUser.dnsMode = pending; saveProfile(); renderDns();
-   $('#dnsPwd').value = ''; $('#dnsApplyBtn').dataset.pending = '';
-   showToast('Режим: ' + DNS_INFO[pending].label);
-  }).catch(() => showToast('Неверный пароль'));
- } else {
-  const real = users[session] && users[session].pass;
-  if (real && real === pwd) {
-   currentUser.dnsMode = pending; saveProfile(); renderDns();
-   $('#dnsPwd').value = ''; $('#dnsApplyBtn').dataset.pending = '';
-   showToast('Режим: ' + DNS_INFO[pending].label);
-  } else {
-   showToast('Неверный пароль');
+document.querySelectorAll('#dnsTabs input').forEach(r=>r.onchange=()=>{$('#dnsApplyBtn').dataset.pending=r.value;});
+$('#dnsApplyBtn').onclick=()=>{
+ if(demoMode)return showToast('Демо: смена недоступна');
+ const pending=$('#dnsApplyBtn').dataset.pending;
+ if(!pending||pending===currentUser.dnsMode)return showToast('Режим не выбран');
+ const pwd=$('#dnsPwd').value;
+ if(fbAuth&&fbUser){
+  const cred=firebase.auth.EmailAuthProvider.credential(fbUser.email,pwd);
+  fbUser.reauthenticateWithCredential(cred).then(()=>{currentUser.dnsMode=pending;saveProfile();renderDns();$('#dnsPwd').value='';$('#dnsApplyBtn').dataset.pending='';showToast('Режим: '+DNS_INFO[pending].label);}).catch(()=>showToast('Неверный пароль'));
+ }else{
+  const real=users[session]&&users[session].pass;
+  if(real&&real===pwd){currentUser.dnsMode=pending;saveProfile();renderDns();$('#dnsPwd').value='';$('#dnsApplyBtn').dataset.pending='';showToast('Режим: '+DNS_INFO[pending].label);}
+  else showToast('Неверный пароль');
+ }
+};
+
+$('#adminBtn').onclick=()=>{if(demoMode){showToast('Демо: настройки недоступны');return;}$('#adminPanel').classList.add('show');};
+$('#closeAdmin').onclick=()=>{$('#adminPanel').classList.remove('show');};
+$('#adminPanel').classList.remove('show');};
+$('#logoutBtn').onclick=()=>{if(fbAuth)fbAuth.signOut();localStorage.removeItem('flyquiry_session');location.reload();};
+$('#helpBtn').onclick=e=>{e.preventDefault();$('#helpModal').classList.add('show');};
+
+function renderBlacklist(){
+ const l=$('#blacklist');
+ l.innerHTML=currentUser.blacklist.length?currentUser.blacklist.map((s,i)=>'<div class="site-item"><span>'+s+'</span><button onclick="removeBlack('+i+')">Удалить</button></div>').join(''):'<div class="empty-list">Список пуст</div>';
+ $('#blacklistCount').textContent='Ещё '+Math.max(0,20-currentUser.blacklist.length)+' записей';
+}
+function removeBlack(i){if(demoMode)return;currentUser.blacklist.splice(i,1);saveProfile();renderBlacklist();showToast('Удалено');}
+$('#addBlackBtn').onclick=()=>{
+ if(demoMode)return showToast('Демо: изменения недоступны');
+ const s=$('#addBlack').value.trim().toLowerCase();
+ if(s&&!currentUser.blacklist.includes(s)&&currentUser.blacklist.length<20){
+  currentUser.blacklist.push(s);saveProfile();$('#addBlack').value='';renderBlacklist();showToast('Добавлено в чёрный список');
+ }
+};
+
+function renderWhitelist(){
+ const l=$('#whitelist');
+ l.innerHTML=currentUser.whitelist.length?currentUser.whitelist.map((s,i)=>'<div class="site-item"><span>'+s+'</span><button onclick="removeWhite('+i+')">Удалить</button></div>').join(''):'<div class="empty-list">Список пуст</div>';
+ $('#whitelistCount').textContent='Ещё '+Math.max(0,20-currentUser.whitelist.length)+' записей';
+}
+function removeWhite(i){if(demoMode)return;currentUser.whitelist.splice(i,1);saveProfile();renderWhitelist();}
+$('#addWhiteBtn').onclick=()=>{
+ if(demoMode)return showToast('Демо: изменения недоступны');
+ const s=$('#addWhite').value.trim().toLowerCase();
+ if(s&&!currentUser.whitelist.includes(s)&&currentUser.whitelist.length<20){
+  currentUser.whitelist.push(s);saveProfile();$('#addWhite').value='';renderWhitelist();showToast('Добавлено в белый список');
+ }
+};
+
+function renderMembers(){
+ const l=$('#members');
+ l.innerHTML=(currentUser.members&&currentUser.members.length)?currentUser.members.map((m,i)=>'<div class="site-item"><span>'+m.email+'</span><button onclick="removeMember('+i+')">Удалить</button></div>').join(''):'<div class="empty-list">Список пуст</div>';
+}
+function removeMember(i){if(demoMode)return;currentUser.members.splice(i,1);saveProfile();renderMembers();}
+$('#addMemberBtn').onclick=()=>{
+ if(demoMode)return showToast('Демо: изменения недоступны');
+ const email=$('#addMember').value.trim().toLowerCase();
+ if(email&&currentUser.plan==='family'){
+  if(!currentUser.members.find(m=>m.email===email)){
+   currentUser.members.push({email,role:'child'});saveProfile();$('#addMember').value='';renderMembers();showToast('Приглашение на '+email);
   }
- }
+ }else showToast('Пользователь не найден или не семейный план');
 };
 
-$('#adminBtn').onclick = () => {
- if (demoMode) { showToast('В демо-режиме настройки недоступны'); return; }
- $('#adminPanel').classList.add('show');
-};
-$('#closeAdmin').onclick = () => $('#adminPanel').classList.remove('show');
-$('#logoutBtn').onclick = () => { if (fbAuth) fbAuth.signOut(); localStorage.removeItem('flyquiry_session'); location.reload(); };
-$('#helpBtn').onclick = e => { e.preventDefault(); $('#helpModal').classList.add('show'); };
-
-function renderBlacklist() {
- const l = $('#blacklist');
- l.innerHTML = currentUser.blacklist.length ? currentUser.blacklist.map((s, i) => '<div class="site-item"><span>' + s + '</span><button onclick="removeBlack(' + i + ')">Удалить</button></div>').join('') : '<div class="empty-list">Список пуст</div>';
- $('#blacklistCount').textContent = 'Вы можете добавить ещё ' + Math.max(0, 20 - currentUser.blacklist.length) + ' записей';
-}
-function removeBlack(i) { if (demoMode) return; currentUser.blacklist.splice(i, 1); saveProfile(); renderBlacklist(); showToast('Удалено'); }
-$('#addBlackBtn').onclick = () => {
- if (demoMode) return showToast('Демо: изменения недоступны');
- const s = $('#addBlack').value.trim().toLowerCase();
- if (s && !currentUser.blacklist.includes(s) && currentUser.blacklist.length < 20) {
-  currentUser.blacklist.push(s); saveProfile(); $('#addBlack').value = ''; renderBlacklist(); showToast('Добавлено в чёрный список');
- }
-};
-
-function renderWhitelist() {
- const l = $('#whitelist');
- l.innerHTML = currentUser.whitelist.length ? currentUser.whitelist.map((s, i) => '<div class="site-item"><span>' + s + '</span><button onclick="removeWhite(' + i + ')">Удалить</button></div>').join('') : '<div class="empty-list">Список пуст</div>';
- $('#whitelistCount').textContent = 'Вы можете добавить ещё ' + Math.max(0, 20 - currentUser.whitelist.length) + ' записей';
-}
-function removeWhite(i) { if (demoMode) return; currentUser.whitelist.splice(i, 1); saveProfile(); renderWhitelist(); }
-$('#addWhiteBtn').onclick = () => {
- if (demoMode) return showToast('Демо: изменения недоступны');
- const s = $('#addWhite').value.trim().toLowerCase();
- if (s && !currentUser.whitelist.includes(s) && currentUser.whitelist.length < 20) {
-  currentUser.whitelist.push(s); saveProfile(); $('#addWhite').value = ''; renderWhitelist(); showToast('Добавлено в белый список');
- }
-};
-
-function renderMembers() {
- const l = $('#members');
- l.innerHTML = (currentUser.members && currentUser.members.length) ? currentUser.members.map((m, i) => '<div class="site-item"><span>' + m.email + ' (' + (m.role === 'adult' ? 'Взрослый' : 'Ребёнок') + ')</span><button onclick="removeMember(' + i + ')">Удалить</button></div>').join('') : '<div class="empty-list">Список пуст</div>';
-}
-function removeMember(i) { if (demoMode) return; currentUser.members.splice(i, 1); saveProfile(); renderMembers(); }
-$('#addMemberBtn').onclick = () => {
- if (demoMode) return showToast('Демо: изменения недоступны');
- const email = $('#addMember').value.trim().toLowerCase();
- if (email && currentUser.plan === 'family') {
-  if (!currentUser.members.find(m => m.email === email)) {
-   currentUser.members.push({ email, role: 'child' }); saveProfile(); $('#addMember').value = ''; renderMembers(); showToast('Приглашение на ' + email);
-  }
- } else showToast('Пользователь не найден или не семейный план');
-};
-
-$('#exportBtn').onclick = () => {
- if (demoMode) return showToast('Демо: экспорт недоступен');
- const data = {
-  version: 2, exportedAt: new Date().toISOString(), email: session, name: currentUser.name,
-  plan: currentUser.plan, role: currentUser.role, groupId: currentUser.groupId,
-  blacklist: currentUser.blacklist, whitelist: currentUser.whitelist,
-  strictMode: currentUser.strictMode, dnsMode: currentUser.dnsMode, members: currentUser.members
- };
- const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
- const url = URL.createObjectURL(blob);
- const a = document.createElement('a');
- a.href = url; a.download = 'flyquiry-settings-' + session.replace(/@/g,'_') + '.json';
- a.click(); URL.revokeObjectURL(url);
+$('#exportBtn').onclick=()=>{
+ if(demoMode)return showToast('Демо: экспорт недоступен');
+ const data={version:2,exportedAt:new Date().toISOString(),email:session,name:currentUser.name,
+  plan:currentUser.plan,role:currentUser.role,groupId:currentUser.groupId,
+  blacklist:currentUser.blacklist,whitelist:currentUser.whitelist,
+  strictMode:currentUser.strictMode,dnsMode:currentUser.dnsMode,members:currentUser.members};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='flyquiry-settings-'+session.replace(/@/g,'_')+'.json';
+ a.click();URL.revokeObjectURL(url);
  showToast('Настройки экспортированы');
 };
 
-$('#importBtn').onclick = () => $('#importFile').click();
-$('#importFile').onchange = e => {
- if (demoMode) return showToast('Демо: импорт недоступен');
- const file = e.target.files[0];
- if (!file) return;
- const reader = new FileReader();
- reader.onload = ev => {
-  try {
-   const data = JSON.parse(ev.target.result);
-   if (!data.blacklist || !Array.isArray(data.blacklist)) throw new Error('Неверный формат');
-   currentUser.blacklist = data.blacklist.slice(0, 50);
-   currentUser.whitelist = (data.whitelist || []).slice(0, 20);
-   currentUser.strictMode = !!data.strictMode;
-   currentUser.dnsMode = data.dnsMode || 'base';
-   saveProfile(); renderBlacklist(); renderWhitelist(); renderDns();
-   showToast('Импортировано: ' + currentUser.blacklist.length + ' чёрных, ' + currentUser.whitelist.length + ' белых записей');
-  } catch (err) { showToast('Ошибка импорта: ' + err.message); }
+$('#importBtn').onclick=()=>$('importFile').click();
+$('#importFile').onchange=e=>{
+ if(demoMode)return showToast('Демо: импорт недоступен');
+ const file=e.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{
+  try{
+   const data=JSON.parse(ev.target.result);
+   if(!data.blacklist||!Array.isArray(data.blacklist))throw new Error('Неверный формат');
+   currentUser.blacklist=data.blacklist.slice(0,50);
+   currentUser.whitelist=(data.whitelist||[]).slice(0,20);
+   currentUser.strictMode=!!data.strictMode;
+   currentUser.dnsMode=data.dnsMode||'base';
+   saveProfile();renderBlacklist();renderWhitelist();renderDns();
+   showToast('Импортировано: '+currentUser.blacklist.length+' чёрных, '+currentUser.whitelist.length+' белых');
+  }catch(err){showToast('Ошибка импорта: '+err.message);}
  };
- reader.readAsText(file); e.target.value = '';
+ reader.readAsText(file);e.target.value='';
 };
 
 // ===== ПРИВЕТСТВИЕ =====
-function showGreeting() {
- if (!currentUser) return;
- const h = new Date().getHours();
- const part = h < 5 ? 'Ночь' : h < 12 ? 'Утро' : h < 18 ? 'День' : 'Вечер';
- const first = !localStorage.getItem('fq_seen_' + session);
+function showGreeting(){
+ if(!currentUser)return;
+ const h=new Date().getHours();
+ const part=h<5?'Ночь':h<12?'Утро':h<18?'День':'Вечер';
+ const first=!localStorage.getItem('fq_seen_'+session);
  let msg;
- if (first) {
-  msg = '<svg class="icon"><use href="#help-icon"/></svg> Добро пожаловать в FlyQuiry! Откройте инструкцию, чтобы узнать, как пользоваться поиском.';
-  localStorage.setItem('fq_seen_' + session, '1');
- } else {
-  msg = '<svg class="icon"><use href="#user-icon"/></svg> ' + part + ', ' + currentUser.name + '!';
+ if(first){
+  msg='<span class="g-icon">👋</span> Добро пожаловать в FlyQuiry! Перейдите в инструкцию, чтобы узнать, как пользоваться поиском.';
+  localStorage.setItem('fq_seen_'+session,'1');
+ }else{
+  msg='<span class="g-icon">👋</span> Добрый '+part.toLowerCase()+', '+currentUser.name+'!';
  }
- const el = document.createElement('div'); el.className = 'greeting'; el.innerHTML = msg;
- el.onclick = () => el.remove();
- $('#searchPage').prepend(el);
- setTimeout(() => el.remove(), 6000);
+ const el=document.createElement('div');el.className='greeting';el.innerHTML=msg;
+ el.onclick=()=>el.remove();
+ // Вставляем после info-bar, перед news-section
+ const ref=$('.news-section');
+ if(ref)ref.parentNode.insertBefore(el,ref);
+ else $('#searchPage').appendChild(el);
+ setTimeout(()=>el.remove(),6000);
 }
 
-// ===== ЧАСЫ =====
-function tickClock() {
- const d = new Date();
- $('#clockTime').textContent = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
- $('#clockDate').textContent = d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+// ===== ЧАСЫ И ЧАСОВОЙ ПОЯС =====
+const TIMEZONES=[
+ 'Europe/Moscow','Europe/Kaliningrad','Europe/Samara','Asia/Yekaterinburg',
+ 'Asia/Omsk','Asia/Krasnoyarsk','Asia/Irkutsk','Asia/Yakutsk','Asia/Vladivostok',
+ 'Asia/Magadan','Asia/Kamchatka','Europe/London','Europe/Berlin','Europe/Paris',
+ 'America/New_York','America/Los_Angeles','Asia/Tokyo','Asia/Shanghai','Australia/Sydney'
+];
+
+function fillTimezoneSelect(){
+ const sel=$('#clockTimezone');
+ sel.innerHTML='';
+ TIMEZONES.forEach(tz=>{
+  const o=document.createElement('option');o.value=tz;o.textContent=tz.replace(/_/g,' ');
+  sel.appendChild(o);
+ });
+ const saved=localStorage.getItem('fq_timezone')||Intl.DateTimeFormat().resolvedOptions().timeZone;
+ sel.value=TIMEZONES.includes(saved)?saved:'Europe/Moscow';
 }
-tickClock(); setInterval(tickClock, 1000);
+
+function tickClock(){
+ const tz=localStorage.getItem('fq_timezone')||'Europe/Moscow';
+ const now=new Date();
+ $('#clockTime').textContent=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:tz});
+ $('#clockDate').textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',timeZone:tz});
+ $('#clockCurrent').textContent='Текущий часовой пояс: '+tz.replace(/_/g,' ');
+}
+tickClock();setInterval(tickClock,1000);
+fillTimezoneSelect();
+
+function openClockModal(){$('#clockModal').classList.add('show');}
+function saveClockTimezone(){
+ const tz=$('#clockTimezone').value;
+ localStorage.setItem('fq_timezone',tz);
+ tickClock();
+ $('#clockModal').classList.remove('show');
+ showToast('Часовой пояс: '+tz.replace(/_/g,' '));
+}
 
 // ===== ПОГОДА =====
-const WCODE = { 0:'ясно', 1:'малооблачно', 2:'переменно', 3:'облачно', 45:'туман', 48:'изморозь', 51:'морось', 53:'морось', 55:'морось', 61:'дождь', 63:'дождь', 65:'ливень', 66:'лед. дождь', 67:'лед. дождь', 71:'снег', 73:'снег', 75:'снег', 77:'снег', 80:'дождь', 81:'дождь', 82:'ливень', 85:'снег', 86:'снег', 95:'гроза', 96:'гроза', 99:'гроза' };
-async function loadWeather() {
- try {
-  let lat = parseFloat(localStorage.getItem('fq_lat')), lon = parseFloat(localStorage.getItem('fq_lon'));
-  const city = localStorage.getItem('fq_city') || 'Москва';
-  if (isNaN(lat) || isNaN(lon)) {
-   const g = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=ru');
-   const gj = await g.json(); if (!gj.results || !gj.results[0]) throw 0;
-   lat = gj.results[0].latitude; lon = gj.results[0].longitude;
-  }
-  const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto');
-  const j = await r.json(); const c = j.current;
-  $('#weatherVal').textContent = Math.round(c.temperature_2m) + '° ' + (WCODE[c.weather_code] || '');
-  $('#weatherLbl').textContent = city + ' · ветер ' + Math.round(c.wind_speed_10m) + ' м/с';
- } catch (e) { $('#weatherVal').textContent = '—'; $('#weatherLbl').textContent = 'нет данных'; }
-}
-loadWeather(); setInterval(loadWeather, 600000);
+const WCODE={0:'w-sun',1:'w-sun',2:'w-cloud',3:'w-cloud',45:'w-fog',48:'w-fog',
+ 51:'w-rain',53:'w-rain',55:'w-rain',56:'w-rain',57:'w-rain',
+ 61:'w-rain',63:'w-rain',65:'w-rain',66:'w-rain',67:'w-rain',
+ 71:'w-snow',73:'w-snow',75:'w-snow',77:'w-snow',
+ 80:'w-rain',81:'w-rain',82:'w-rain',85:'w-snow',86:'w-snow',
+ 95:'w-storm',96:'w-storm',99:'w-storm'};
+const WTEXT={0:'ясно',1:'малооблачно',2:'переменно',3:'облачно',45:'туман',48:'изморозь',
+ 51:'морось',53:'морось',55:'морось',56:'лед. морось',57:'лед. морось',
+ 61:'дождь',63:'дождь',65:'ливень',66:'лед. дождь',67:'лед. дождь',
+ 71:'снег',73:'снег',75:'снег',77:'снежная крупа',
+ 80:'дождь',81:'дождь',82:'ливень',85:'снег',86:'снегопад',
+ 95:'гроза',96:'гроза с градом',99:'сильная гроза'};
 
-// ===== НОВОСТИ =====
-async function loadNews() {
- const feeds = ['https://yandex.ru/news/rss/', 'https://lenta.ru/rss/news'];
- for (const f of feeds) {
-  try {
-   const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(f));
-   const t = await r.text();
-   const doc = new DOMParser().parseFromString(t, 'text/xml');
-   const items = doc.querySelectorAll('item');
-   if (items.length) { $('#newsVal').textContent = items[0].querySelector('title').textContent; $('#newsLbl').textContent = 'новости · ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return; }
-  } catch (e) {}
- }
- $('#newsVal').textContent = '—'; $('#newsLbl').textContent = 'новости недоступны';
+function getWeatherIcon(code){return WCODE[code]||'w-cloud';}
+
+async function loadWeather(){
+ try{
+  let lat=parseFloat(localStorage.getItem('fq_lat')),lon=parseFloat(localStorage.getItem('fq_lon'));
+  const city=localStorage.getItem('fq_city')||'Москва';
+  if(isNaN(lat)||isNaN(lon)){
+   const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=ru');
+   const gj=await g.json();if(!gj.results||!gj.results[0])throw 0;
+   lat=gj.results[0].latitude;lon=gj.results[0].longitude;
+   localStorage.setItem('fq_lat',lat);localStorage.setItem('fq_lon',lon);
+  }
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto');
+  const j=await r.json();const c=j.current;
+  const iconId=getWeatherIcon(c.weather_code);
+  $('#weatherIcon').innerHTML='<use href="#'+iconId+'"/>';
+  $('#weatherVal').textContent=Math.round(c.temperature_2m)+'° '+(WTEXT[c.weather_code]||'');
+  $('#weatherLbl').textContent=city+' · ветер '+Math.round(c.wind_speed_10m)+' м/с';
+  $('#weatherCurrent').textContent='Текущий город: '+city;
+ }catch(e){$('#weatherVal').textContent='—';$('#weatherLbl').textContent='нет данных';}
 }
-loadNews(); setInterval(loadNews, 300000);
+loadWeather();setInterval(loadWeather,600000);
+
+function openWeatherModal(){
+ $('#weatherCity').value=localStorage.getItem('fq_city')||'Москва';
+ $('#weatherModal').classList.add('show');
+}
+function saveWeatherCity(){
+ const city=$('#weatherCity').value.trim();
+ if(!city)return showToast('Введите город');
+ localStorage.setItem('fq_city',city);
+ localStorage.removeItem('fq_lat');localStorage.removeItem('fq_lon');
+ $('#weatherModal').classList.remove('show');
+ loadWeather();
+ showToast('Город: '+city);
+}
+
+// ===== НОВОСТИ СПИСКОМ =====
+async function loadNews(){
+ const feeds=[
+  {url:'https://lenta.ru/rss/news',name:'Lenta.ru'},
+  {url:'https://ria.ru/export/rss2/archive/index.xml',name:'РИА Новости'},
+  {url:'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',name:'NY Times'}
+ ];
+ const container=$('#newsList');
+ container.innerHTML='<div class="news-empty">Загрузка новостей...</div>';
+
+ let items=[];
+ for(const f of feeds){
+  try{
+   const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(f.url));
+   const t=await r.text();
+   const doc=new DOMParser().parseFromString(t,'text/xml');
+   const list=doc.querySelectorAll('item');
+   list.forEach(it=>{
+    const title=it.querySelector('title')?.textContent||'';
+    const link=it.querySelector('link')?.textContent||'';
+    const pubDate=it.querySelector('pubDate')?.textContent||'';
+    const d=pubDate?new Date(pubDate):null;
+    if(d&&Date.now()-d.getTime()<24*3600*1000){
+     items.push({title,link,source:f.name,date:d});
+    }
+   });
+   if(items.length>=8)break;
+  }catch(e){}
+ }
+
+ if(!items.length){
+  container.innerHTML='<div class="news-empty">Новости недоступны. Попробуйте позже.</div>';
+  return;
+ }
+
+ items.sort((a,b)=>b.date-a.date);
+ items=items.slice(0,10);
+
+ let html=items.map(n=>{
+  const ds=n.date.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+n.date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  return'<div class="news-item"><div class="news-date">'+ds+'</div><div class="news-title"><a href="'+n.link+'" target="_blank">'+n.title+'</a></div><div class="news-source">'+n.source+'</div></div>';
+ }).join('');
+
+ html+='<div class="news-more"><a href="https://news.yandex.ru" target="_blank">Посмотреть предыдущие новости →</a></div>';
+ container.innerHTML=html;
+}
+loadNews();setInterval(loadNews,300000);
 
 // ===== ИСТОРИЯ ПОСЕЩЕНИЙ =====
-function logVisit(url, title, q) {
- if (!fbUser || !fbDb) return;
- fbDb.ref('history/' + fbUser.uid).push({ url, title, q, ts: Date.now() });
+function logVisit(url,title,q){
+ if(!fbUser||!fbDb)return;
+ fbDb.ref('history/'+fbUser.uid).push({url,title,q,ts:Date.now()});
 }
-async function readHistory(uid) {
- const s = await fbDb.ref('history/' + uid).once('value'); const v = s.val() || {};
- return Object.values(v).sort((a, b) => b.ts - a.ts).slice(0, 50);
+async function readHistory(uid){
+ const s=await fbDb.ref('history/'+uid).once('value');const v=s.val()||{};
+ return Object.values(v).sort((a,b)=>b.ts-a.ts).slice(0,50);
 }
+
+// ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ =====
+function isXmasPeriod(){
+ const now=new Date();
+ const m=now.getMonth()+1; // 1-12
+ const d=now.getDate();
+ // С 10 декабря по 20 января
+ if(m===12&&d>=10)return true;
+ if(m===1&&d<=20)return true;
+ return false;
+}
+
+function isXmasGreetDay(){
+ const now=new Date();
+ const m=now.getMonth()+1;
+ const d=now.getDate();
+ return(m===12&&d===31)||(m===1&&d===1);
+}
+
+const XMAS_GREETINGS=[
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть этот год принесёт вам столько радости, сколько звёзд на новогоднем небе. Желаем, чтобы каждый день был наполнен светом, теплом и вдохновением!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть в новом году сбудутся самые смелые мечты, а рядом всегда будут близкие и друзья. Счастья, здоровья и удачи во всём!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Желаем, чтобы каждый ваш запрос находил точный ответ, а каждый день приносил только хорошие новости. С Новым годом!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть этот год будет ярким, как гирлянда на ёлке, и тёплым, как плед зимним вечером. Волшебства и чудес!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Желаем крепкого здоровья, семейного благополучия и исполнения всех желаний. Пусть новый год станет лучшим в вашей жизни!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть каждый день нового года будет наполнен улыбками, приятными сюрпризами и маленькими чудесами. С праздником!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Желаем, чтобы в новом году было больше поводов для радости, меньше поводов для грусти, и чтобы каждый день приносил что-то хорошее.',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть этот год станет годом новых возможностей, интересных открытий и приятных знакомств. Удачи во всех начинаниях!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Желаем, чтобы ваш дом всегда был полон смеха, любви и тепла. Пусть новый год принесёт только светлые перемены!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть каждый день нового года будет похож на праздник — с подарками, улыбками и хорошим настроением. С Новым годом!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Желаем вам вдохновения, энергии и сил для всех ваших планов. Пусть этот год станет годом ваших побед!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть в новом году вас окружают только хорошие люди, происходят только хорошие события и случаются только хорошие чудеса.',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Желаем, чтобы каждый ваш день начинался с улыбки и заканчивался чувством удовлетворения. Счастья и гармонии!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Пусть этот год принесёт вам новые знания, новые возможности и новые достижения. Вперёд, к новым вершинам!',
+ 'Спасибо за то что встречаете Новый год вместе с нами! Желаем, чтобы в новом году всё задуманное осуществлялось легко и с удовольствием. Мира, добра и благополучия!'
+];
+
+function initXmas(){
+ if(isXmasPeriod()){
+  document.body.classList.add('xmas');
+  createSnow();
+ }
+ if(isXmasGreetDay()){
+  const shown=localStorage.getItem('fq_xmas_greet_'+new Date().getFullYear());
+  if(!shown){
+   const idx=Math.floor(Math.random()*XMAS_GREETINGS.length);
+   $('#xmasGreetText').textContent=XMAS_GREETINGS[idx];
+   $('#xmasGreetModal').classList.add('show');
+   localStorage.setItem('fq_xmas_greet_'+new Date().getFullYear(),'1');
+  }
+ }
+}
+
+function createSnow(){
+ const container=$('#snowContainer');
+ container.innerHTML='';
+ const flakes=['❄','❅','❆','✻','✼'];
+ for(let i=0;i<40;i++){
+  const f=document.createElement('div');
+  f.className='snowflake';
+  f.textContent=flakes[Math.floor(Math.random()*flakes.length)];
+  f.style.left=Math.random()*100+'%';
+  f.style.fontSize=(Math.random()*14+8)+'px';
+  f.style.animationDuration=(Math.random()*5+5)+'s';
+  f.style.animationDelay=Math.random()*5+'s';
+  f.style.opacity=Math.random()*0.6+0.3;
+  container.appendChild(f);
+ }
+}
+
+function closeXmasGreet(){$('#xmasGreetModal').classList.remove('show');}
+
+// Запуск новогоднего оформления
+initXmas();
 </script>
 </body>
 </html>
